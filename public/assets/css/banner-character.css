@@ -1,0 +1,192 @@
+.pl-banner-img[role="button"] {
+  cursor: pointer;
+  transform-origin: 50% 100%;
+  isolation: isolate;
+}
+
+.pl-banner-stands {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.pl-banner-img .pl-banner-stand {
+  --stand-x: -14%;
+  --stand-width: 122%;
+  position: absolute;
+  z-index: 0;
+  left: var(--stand-x);
+  bottom: 0;
+  display: block;
+  width: var(--stand-width);
+  max-width: none;
+  height: auto;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0);
+  transform-origin: 50% 100%;
+  transition: opacity 420ms ease, visibility 0s linear 420ms;
+  will-change: transform, opacity;
+}
+
+.pl-banner-img .stand-deepseek {
+  --stand-x: -16%;
+  --stand-width: 126%;
+}
+
+.pl-banner-img .stand-gpt {
+  --stand-x: 8%;
+  --stand-width: 128%;
+}
+
+.pl-banner-img .stand-claude {
+  --stand-x: -5%;
+  --stand-width: 118%;
+}
+
+.pl-banner-img .stand-jev { --stand-x: -8%; --stand-width: 120%; }
+.pl-banner-img .stand-llama { --stand-x: -17%; --stand-width: 124%; }
+.pl-banner-img .stand-minimax { --stand-x: 10%; --stand-width: 120%; }
+.pl-banner-img .stand-seed { --stand-x: -13%; --stand-width: 122%; }
+.pl-banner-img .stand-gemini { --stand-x: -4%; --stand-width: 130%; }
+.pl-banner-img .stand-grok { --stand-x: -18%; --stand-width: 124%; }
+.pl-banner-img .stand-wenxin { --stand-x: 8%; --stand-width: 118%; }
+.pl-banner-img .stand-perplexity { --stand-x: -8%; --stand-width: 122%; }
+.pl-banner-img .stand-mistral { --stand-x: -19%; --stand-width: 130%; }
+.pl-banner-img .stand-qwen { --stand-x: 6%; --stand-width: 126%; }
+.pl-banner-img .stand-glm { --stand-x: -16%; --stand-width: 128%; }
+.pl-banner-img .stand-kimi { --stand-x: 0%; --stand-width: 126%; }
+
+.pl-banner-img .pl-banner-stand.is-active {
+  opacity: 1;
+  visibility: visible;
+  animation: standFloat 4.2s ease-in-out infinite;
+  transition-delay: 0s;
+}
+
+.pl-banner-img .pl-img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+}
+
+.pl-banner-dialogue {
+  position: absolute;
+  z-index: 3;
+  top: -2%;
+  right: -18%;
+  width: clamp(210px, 19vw, 260px);
+  aspect-ratio: 1;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.82);
+  transform-origin: 68% 80%;
+  pointer-events: none;
+}
+
+.pl-banner-dialogue.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.pl-banner-dialogue > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pl-banner-dialogue-text {
+  position: absolute;
+  top: 39%;
+  left: 13%;
+  right: 13%;
+  margin: 0;
+  color: #171717;
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: clamp(13px, 1.15vw, 17px);
+  font-weight: 800;
+  line-height: 1.55;
+  text-align: center;
+  text-shadow: 0 1px 0 #fff;
+}
+
+.pl-banner-dialogue-name {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 1.12em;
+}
+
+.pl-banner-dialogue-line {
+  display: block;
+}
+
+.pl-banner-dialogue.is-bouncing {
+  animation: dialogueBounce 520ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes dialogueBounce {
+  0% { transform: scale(0.72) translateY(12px); }
+  40% { transform: scale(1.08) translateY(-7px); }
+  68% { transform: scale(0.96) translateY(2px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+@keyframes standFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.pl-banner-img[role="button"]:focus-visible {
+  outline: 3px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 6px;
+}
+
+.pl-banner-img.is-bouncing .pl-img {
+  transform-origin: 50% 100%;
+  animation: characterBounce 480ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes characterBounce {
+  0% {
+    transform: scale(1, 1) translateY(0);
+  }
+  18% {
+    transform: scale(1.055, 1.055) translateY(-1.5%);
+  }
+  44% {
+    transform: scale(1.02, 0.82) translateY(5%);
+  }
+  60% {
+    transform: scale(1.035, 0.86) translateY(4%);
+  }
+  77% {
+    transform: scale(0.98, 1.08) translateY(-1.5%);
+  }
+  90% {
+    transform: scale(1.015, 0.98) translateY(0.5%);
+  }
+  100% {
+    transform: scale(1, 1) translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-banner-img.is-bouncing .pl-img {
+    animation: none;
+  }
+
+  .pl-banner-img .pl-banner-stand.is-active {
+    animation: none;
+  }
+
+  .pl-banner-dialogue.is-bouncing {
+    animation: none;
+  }
+}

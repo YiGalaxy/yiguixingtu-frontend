@@ -1,0 +1,555 @@
+.guestbook-assistant {
+  --guestbook-ink: #101112;
+  --guestbook-paper: #f4f0e7;
+  --guestbook-gold: #e0e0e0;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 280px;
+  min-height: 0;
+  margin: 0 auto;
+}
+
+.guestbook-comments {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  padding: 34px 0 18px;
+  background-color: #f4f4f4;
+  background-image:
+    linear-gradient(180deg, #101112 0%, rgb(16 17 18 / 38%) 20%, rgb(16 17 18 / 88%) 78%, #101112 100%),
+    url("/assets/img/guestbook-generated/bg-manga/guestbook-night-manga.webp");
+  background-position: center, center 48%;
+  background-size: 100% 100%, cover;
+  color: #f4f4f4;
+}
+
+.guestbook-counter-area {
+  background-color: #101112;
+  background-image:
+    radial-gradient(rgb(255 255 255 / 8%) 0.7px, transparent 0.85px),
+    linear-gradient(180deg, #101112, #08090b);
+  background-position: center;
+  background-size: 9px 9px, 100% 100%;
+  color: #f1f1f1;
+}
+
+.guestbook-counter-area .pl-counter-item-count {
+  color: #f1f1f1;
+}
+
+.guestbook-counter-area .pl-counter-item-label {
+  color: #aaa;
+}
+
+.guestbook-counter-area .pl-counter-item-icon i {
+  color: #d5d5d5;
+  background: none;
+  background-image: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+.guestbook-counter-area .pl-counter-item:hover .pl-counter-item-icon i {
+  background-position: 100%;
+}
+
+.guestbook-comments .row {
+  row-gap: 28px;
+}
+
+.guestbook-comments-heading {
+  padding-bottom: 22px !important;
+  text-align: left;
+}
+
+.guestbook-comments .pl-section-title {
+  color: #f4f4f4;
+  font-size: 34px;
+}
+
+.guestbook-comments .pl-section-subtitle {
+  color: #c6c6c6;
+}
+
+.guestbook-comments .pl-testimonial-active {
+  position: relative;
+  height: 220px;
+  overflow: hidden;
+  padding-bottom: 34px;
+}
+
+.guestbook-comments .swiper-slide {
+  display: grid;
+  align-items: center;
+  height: 100%;
+}
+
+.guestbook-comments .pl-testimonial-box {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 10px 42px 16px;
+}
+
+.guestbook-comments .pl-testimonial-text {
+  margin: 8px 0 0 !important;
+  padding: 13px 16px;
+  border: 1px solid rgb(255 255 255 / 76%);
+  background: rgb(255 255 255 / 4%);
+  color: #f0f0f0;
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.guestbook-comments .pl-testimonial-author-info-title {
+  margin-bottom: 3px;
+  color: #f4f4f4;
+  font-size: 16px;
+}
+
+.guestbook-comments .pl-testimonial-author-info span {
+  color: #aaa;
+  font-size: 12px;
+}
+
+.guestbook-comments .swiper-pagination-bullets {
+  top: 50%;
+  right: 6px;
+  bottom: auto;
+  left: auto;
+  display: grid;
+  width: auto;
+  gap: 8px;
+  transform: translateY(-50%);
+}
+
+.guestbook-comments .swiper-pagination-bullet {
+  background: #777;
+  opacity: 1;
+}
+
+.guestbook-comments .swiper-pagination-bullet-active {
+  background: #f1f1f1 !important;
+}
+
+.guestbook-assistant-trigger {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 300px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  filter: drop-shadow(0 10px 16px rgb(0 0 0 / 38%));
+  transition: transform 180ms ease, filter 180ms ease;
+}
+
+.guestbook-assistant-trigger:hover {
+  transform: translateY(-4px);
+  filter: drop-shadow(0 13px 18px rgb(0 0 0 / 48%));
+}
+
+.guestbook-assistant-trigger:focus-visible {
+  outline: 2px solid var(--guestbook-gold);
+  outline-offset: 4px;
+}
+
+.guestbook-character-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.guestbook-pose {
+  opacity: 0;
+  transform-origin: 50% 93%;
+  transition: opacity 280ms ease;
+}
+
+.guestbook-assistant[data-state="idle"] .guestbook-pose-idle,
+.guestbook-assistant[data-state="writing"] .guestbook-pose-writing,
+.guestbook-assistant[data-state="success"] .guestbook-pose-success,
+.guestbook-assistant[data-state="error"] .guestbook-pose-error {
+  opacity: 1;
+}
+
+.guestbook-assistant[data-state="idle"] .guestbook-pose-idle {
+  animation: guestbook-breathe 3.4s ease-in-out infinite;
+}
+
+.guestbook-assistant[data-state="writing"] .guestbook-pose-writing {
+  animation: guestbook-write 1.1s ease-in-out infinite;
+}
+
+.guestbook-assistant[data-state="success"] .guestbook-pose-success {
+  animation: guestbook-bow 2.6s ease-in-out infinite;
+}
+
+.guestbook-assistant[data-state="error"] .guestbook-pose-error {
+  animation: guestbook-wince 1.7s ease-in-out infinite;
+}
+
+.guestbook-ink-trails,
+.guestbook-success-rays,
+.guestbook-error-marks,
+.guestbook-stars {
+  fill: none;
+  stroke: #f5f5f5;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.guestbook-ink-trails path {
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+}
+
+.guestbook-assistant[data-state="writing"] .guestbook-ink-trails {
+  opacity: 0.85;
+}
+
+.guestbook-assistant[data-state="writing"] .guestbook-ink-trails path {
+  animation: guestbook-ink 1.5s ease-in-out infinite;
+}
+
+.guestbook-assistant[data-state="idle"] .guestbook-stars {
+  opacity: 0.8;
+  animation: guestbook-twinkle 3.4s ease-in-out infinite;
+}
+
+.guestbook-assistant[data-state="success"] .guestbook-success-rays {
+  opacity: 0.85;
+  animation: guestbook-twinkle 1.8s ease-in-out infinite;
+}
+
+.guestbook-assistant[data-state="error"] .guestbook-error-marks {
+  opacity: 0.8;
+  animation: guestbook-twinkle 2s ease-in-out infinite;
+}
+
+@keyframes guestbook-breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-5px) scale(1.012); }
+}
+
+@keyframes guestbook-write {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  35% { transform: translate(1px, 2px) rotate(0.8deg); }
+  70% { transform: translate(-1px, 1px) rotate(-0.6deg); }
+}
+
+@keyframes guestbook-bow {
+  0%, 15%, 100% { transform: translateY(0) rotate(0deg); }
+  40%, 68% { transform: translateY(7px) rotate(4deg); }
+}
+
+@keyframes guestbook-wince {
+  0%, 100% { transform: rotate(-1.5deg) translateY(0); }
+  50% { transform: rotate(1.5deg) translateY(2px); }
+}
+
+@keyframes guestbook-ink {
+  0% { stroke-dashoffset: 48; opacity: 0; }
+  20% { opacity: 1; }
+  75%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+@keyframes guestbook-twinkle {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.9; }
+}
+
+.guestbook-assistant-bubble {
+  position: absolute;
+  z-index: 2;
+  right: 155px;
+  top: 4px;
+  display: grid;
+  place-items: center;
+  width: 224px;
+  min-height: 122px;
+  padding: 26px 28px 32px;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.guestbook-assistant-bubble img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  filter: drop-shadow(0 7px 13px rgb(0 0 0 / 25%));
+}
+
+.guestbook-assistant-bubble p {
+  position: relative;
+  z-index: 1;
+  max-width: 155px;
+  margin: 0;
+  color: #171717;
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.65;
+  text-align: center;
+}
+
+.guestbook-assistant-label {
+  position: relative;
+  z-index: 2;
+  margin-top: -8px;
+  padding: 4px 10px;
+  border: 1px solid rgb(230 225 211 / 55%);
+  background: rgb(12 13 14 / 82%);
+  color: #f2f2f2;
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.guestbook-assistant[data-state="writing"] .guestbook-assistant-bubble,
+.guestbook-assistant[data-state="success"] .guestbook-assistant-bubble,
+.guestbook-assistant[data-state="error"] .guestbook-assistant-bubble {
+  right: 155px;
+  top: 4px;
+  opacity: 1;
+}
+
+.guestbook-assistant[data-state="writing"] .guestbook-assistant-bubble p,
+.guestbook-assistant[data-state="success"] .guestbook-assistant-bubble p,
+.guestbook-assistant[data-state="error"] .guestbook-assistant-bubble p {
+  max-width: 150px;
+}
+
+.guestbook-dialog {
+  width: min(480px, calc(100vw - 28px));
+  max-width: none;
+  max-height: min(92vh, 780px);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid rgb(226 226 226 / 40%);
+  background: #111213;
+  color: #f5f5f5;
+  box-shadow: 0 28px 90px rgb(0 0 0 / 65%);
+}
+
+.guestbook-dialog::backdrop {
+  background: rgb(0 0 0 / 34%);
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.guestbook-form {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  padding: 38px 40px 34px;
+  background-image: linear-gradient(135deg, rgb(255 255 255 / 2%), transparent 42%);
+}
+
+.guestbook-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgb(255 255 255 / 19%);
+  background: transparent;
+  color: #e7dfcf;
+  cursor: pointer;
+}
+
+.guestbook-kicker {
+  color: #d3d3d3;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.guestbook-form h2 {
+  margin: 0;
+  color: #f7f7f7;
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.guestbook-intro {
+  margin: -8px 0 3px;
+  color: #aaa;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.guestbook-form label {
+  display: grid;
+  gap: 7px;
+  color: #e8e8e8;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.guestbook-form label > span {
+  display: inline;
+  color: #8f8f8f;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.guestbook-form input,
+.guestbook-form select,
+.guestbook-form textarea {
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 1px solid rgb(240 240 240 / 18%);
+  border-radius: 0;
+  outline: none;
+  background: #1b1c1d;
+  color: #f5f5f5;
+  font: inherit;
+  font-size: 13px;
+}
+
+.guestbook-form textarea {
+  min-height: 105px;
+  resize: vertical;
+}
+
+.guestbook-form input:focus,
+.guestbook-form select:focus,
+.guestbook-form textarea:focus {
+  border-color: var(--guestbook-gold);
+  box-shadow: 0 0 0 2px rgb(220 220 220 / 14%);
+}
+
+.guestbook-form input::placeholder,
+.guestbook-form textarea::placeholder {
+  color: #777;
+}
+
+.guestbook-status {
+  min-height: 18px;
+  margin: -5px 0 -7px;
+  color: #dedede;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.guestbook-status[data-error="true"] {
+  color: #f2bdbd;
+}
+
+.guestbook-submit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  padding: 0 16px;
+  border: 1px solid #ddd;
+  background: #ddd;
+  color: #151515;
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.guestbook-submit:hover {
+  background: transparent;
+  color: #f1f1f1;
+}
+
+.guestbook-submit:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+@media (max-width: 767px) {
+  .guestbook-assistant {
+    width: min(280px, 82vw);
+    min-height: 0;
+    margin: 0 auto;
+  }
+
+  .guestbook-assistant-trigger {
+    height: 300px;
+  }
+
+  .guestbook-assistant-bubble {
+    right: 135px;
+    top: 7px;
+    width: 174px;
+    min-height: 96px;
+    padding: 19px 21px 25px;
+  }
+
+  .guestbook-assistant-bubble p {
+    max-width: 120px;
+    font-size: 12px;
+  }
+
+  .guestbook-assistant[data-state="writing"] .guestbook-assistant-bubble,
+  .guestbook-assistant[data-state="success"] .guestbook-assistant-bubble,
+  .guestbook-assistant[data-state="error"] .guestbook-assistant-bubble {
+    right: 135px;
+    top: 7px;
+  }
+
+  .guestbook-comments {
+    padding: 28px 0 16px;
+    background-position: center, center;
+  }
+
+  .guestbook-comments .pl-testimonial-active {
+    height: 230px;
+  }
+
+  .guestbook-comments .swiper-pagination-bullets {
+    right: 2px;
+  }
+
+  .guestbook-comments .pl-testimonial-box {
+    padding: 8px 18px 16px;
+  }
+
+  .guestbook-comments .pl-testimonial-text {
+    padding: 11px 12px;
+    font-size: 14px;
+  }
+
+  .guestbook-form {
+    gap: 14px;
+    padding: 34px 22px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guestbook-assistant-trigger,
+  .guestbook-assistant-bubble,
+  .guestbook-submit,
+  .guestbook-pose {
+    transition: none;
+  }
+
+  .guestbook-assistant .guestbook-pose,
+  .guestbook-assistant .guestbook-stars,
+  .guestbook-assistant .guestbook-ink-trails path,
+  .guestbook-assistant .guestbook-success-rays,
+  .guestbook-assistant .guestbook-error-marks {
+    animation: none;
+  }
+}

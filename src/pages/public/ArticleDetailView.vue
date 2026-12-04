@@ -1,96 +1,308 @@
-<script setup lang="ts">
-import { computed, ref } from 'vue'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { useRoute } from 'vue-router'
-import MarkdownContent from '@/components/MarkdownContent.vue'
-import PublicLayout from '@/layouts/PublicLayout.vue'
-import { getComments, getPost, submitComment } from '@/services/api/publicApi'
-
-const route = useRoute()
-const queryClient = useQueryClient()
-const slug = computed(() => String(route.params.slug || ''))
-const postQuery = useQuery({ queryKey: computed(() => ['public', 'post', slug.value]), queryFn: () => getPost(slug.value), enabled: computed(() => Boolean(slug.value)) })
-const commentsQuery = useQuery({ queryKey: computed(() => ['public', 'comments', slug.value]), queryFn: () => getComments(slug.value), enabled: computed(() => Boolean(slug.value)) })
-const name = ref('')
-const email = ref('')
-const body = ref('')
-const formMessage = ref('')
-const formError = ref(false)
-const commentMutation = useMutation({
-  mutationFn: () => submitComment(slug.value, { name: name.value.trim(), email: email.value.trim() || undefined, body: body.value.trim() }),
-  onSuccess: async (result) => {
-    name.value = ''
-    email.value = ''
-    body.value = ''
-    formError.value = false
-    formMessage.value = result.message || '评论已提交，审核通过后会显示在文章下方。'
-    await queryClient.invalidateQueries({ queryKey: ['admin', 'comments'] })
-  },
-  onError: (error) => {
-    formError.value = true
-    formMessage.value = error instanceof Error ? error.message : '评论暂时没有送达，请稍后重试。'
-  },
-})
-const postError = computed(() => postQuery.error.value instanceof Error ? postQuery.error.value.message : '暂时无法读取文章。')
-
-function submit(event: Event): void {
-  event.preventDefault()
-  if (!name.value.trim() || !body.value.trim()) {
-    formError.value = true
-    formMessage.value = '请填写称呼和评论内容。'
-    return
-  }
-  formMessage.value = ''
-  commentMutation.mutate()
-}
-</script>
-
 <template>
-  <PublicLayout>
-    <main class="public-main article-page">
-      <div v-if="postQuery.isPending.value" class="content-state" role="status" aria-busy="true">正在打开文章……</div>
-      <section v-else-if="postQuery.isError.value" class="content-state error-state" role="alert">
-        <h1>文章暂时无法打开</h1><p>{{ postError }}</p>
-      </section>
-      <template v-else-if="postQuery.data.value">
-        <article class="article-content">
-          <RouterLink class="quiet-link back-link" to="/blog">← 返回文章列表</RouterLink>
-          <div v-if="postQuery.data.value.coverUrl" class="article-cover"><img :src="postQuery.data.value.coverUrl" :alt="postQuery.data.value.title" /></div>
-          <header class="article-header">
-            <p class="eyebrow">{{ postQuery.data.value.category }} <span aria-hidden="true">·</span> {{ postQuery.data.value.readMinutes }} 分钟阅读</p>
-            <h1>{{ postQuery.data.value.title }}</h1>
-            <p class="article-excerpt">{{ postQuery.data.value.excerpt }}</p>
-            <div class="article-byline"><span>{{ postQuery.data.value.authorName }}</span><time :datetime="postQuery.data.value.publishedAt">{{ new Date(postQuery.data.value.publishedAt).toLocaleDateString('zh-CN') }}</time></div>
-          </header>
-          <blockquote v-if="postQuery.data.value.quote" class="article-quote">{{ postQuery.data.value.quote }}</blockquote>
-          <MarkdownContent :markdown="postQuery.data.value.bodyMarkdown" />
-          <div v-if="postQuery.data.value.tags.length" class="article-tags" aria-label="文章标签">
-            <span v-for="tag in postQuery.data.value.tags" :key="tag"># {{ tag }}</span>
-          </div>
-        </article>
+  <div class="migrated-page">
 
-        <section class="comments-section" aria-labelledby="comments-title">
-          <header class="section-heading"><div><p class="eyebrow">CONVERSATION</p><h2 id="comments-title">读者留言</h2></div></header>
-          <p v-if="commentsQuery.isPending.value" class="inline-state" role="status">正在读取留言……</p>
-          <p v-else-if="commentsQuery.isError.value" class="inline-state error-state" role="alert">留言暂时无法加载。</p>
-          <div v-else-if="!commentsQuery.data.value?.items.length" class="inline-state">还没有通过审核的留言。</div>
-          <div v-else class="comment-list">
-            <article v-for="comment in commentsQuery.data.value.items" :key="comment.id" class="comment-item">
-              <div class="comment-mark" aria-hidden="true">{{ comment.name.slice(0, 1) }}</div>
-              <div><div class="comment-heading"><strong>{{ comment.name }}</strong><time :datetime="comment.createdAt">{{ new Date(comment.createdAt).toLocaleDateString('zh-CN') }}</time></div><p>{{ comment.body }}</p></div>
-            </article>
-          </div>
 
-          <form class="comment-form" @submit="submit">
-            <h3>写下你的想法</h3>
-            <label>怎么称呼你<input v-model="name" name="name" autocomplete="name" maxlength="40" required /></label>
-            <label>邮箱 <span class="optional">选填</span><input v-model="email" name="email" type="email" autocomplete="email" maxlength="200" /></label>
-            <label>留言内容<textarea v-model="body" name="body" rows="5" maxlength="1200" required /></label>
-            <p v-if="formMessage" class="form-message" :class="{ 'form-message-error': formError }" role="status" aria-live="polite">{{ formMessage }}</p>
-            <button class="primary-link" type="submit" :disabled="commentMutation.isPending.value">{{ commentMutation.isPending.value ? '正在提交…' : '提交审核' }} <span aria-hidden="true">↗</span></button>
-          </form>
-        </section>
-      </template>
-    </main>
-  </PublicLayout>
+        <!-- mouse-cursor-start -->
+        <div class="mouse-cursor-invisible visible">
+        </div>
+        <!-- mouse-cursor-end -->
+
+        <!-- bz-sidebar-informations-area-start -->
+        <div class="pl-sidebar-informations side-info">
+            <div class="pl-sidebar-logo-wrapper mb-25">
+                <div class="row align-items-center">
+                    <div class="col-xl-6 col-8">
+                        <div class="pl-sidebar-logo">
+                            <a href="/"><span class="cn-brand">字间日常</span></a>
+                        </div>
+                    </div>
+                    <div class="col-xl-6 col-4">
+                        <div class="pl-sidebar-close-wrapper text-end">
+                            <button class="pl-sidebar-close side-info-close"><i class="fal fa-times"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pl-sidebar-menu-wrapper fix">
+                <div class="pl-mobile-menu"></div>
+            </div>
+
+            <div class="contact-infos mt-40">
+                <div class="contact-list mobile_contact mb-40">
+                    <h4>联系林屿</h4>
+                    <span class="sidebar-address"><i class="fal fa-map-marker-alt"></i><span>常住杭州，偶尔去旅行</span> </span>
+
+                    <a href="/contact"><i class="fal fa-phone"></i><span>欢迎通过留言联系我</span></a>
+                    <a href="mailto:hello@zijiandaily.cn" class="theme-3"><i class="fal fa-envelope"></i><span><span>hello@zijiandaily.cn</span></span></a>
+
+                </div>
+
+                <div class="top_social footer_social offset_social mt-40 mb-30">
+                    <a href="#"  class="facebook"><i class="fab fa-facebook-f"></i></a>
+
+                    <a href="#"  class="linkedin"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#"  class="youtube"><i class="fab fa-dribbble"></i></a>
+
+                </div>
+            </div>
+        </div>
+        <div class="offcanvas-overlay"></div>
+        <!-- bz-sidebar-informations-area-end -->
+
+        <!-- search-form-area-start -->
+        <div class="body-overlay" id="body-overlay"></div>
+        <div class="td-search-popup" id="td-search-popup">
+            <form action="/" class="search-form">
+                <div class="form-group">
+                    <input type="text" class="form-control" placeholder="Search...">
+                </div>
+                <button type="submit" class="submit-btn"><i class="fal fa-search"></i></button>
+            </form>
+        </div>
+        <!-- search-form-area-end -->
+
+        <!-- header area start -->
+
+        <header class="transparent-header">
+            <div class="pl-header-area">
+                <div class="container container-full-1">
+                    <div class="row align-items-center">
+                        <div class="col-xl-2 col-lg-2 col-6 ">
+                            <div class="pl-header-logo">
+                                <a class="site-wordmark-link" href="/">
+                            <span class="site-wordmark-bursts" aria-hidden="true"></span>
+                            <img class="site-wordmark" src="/assets/img/brand/yiguixingtu-manga.png" alt="亿轨星途">
+                        </a>
+                            </div>
+                        </div>
+                        <div class="col-xl-8 col-lg-8 d-none d-lg-block">
+                            <div class="pl-header-nav-menu text-center">
+                                <nav class="pl-mobile-menu" id="pl-mobile-menu">
+                                    <ul>
+                                        <li><a href="/"><img class="nav-comic-word" src="/assets/img/nav-comic/home.png" alt="首页"></a></li>
+                                        <li class="active"><a href="/blog"><img class="nav-comic-word" src="/assets/img/nav-comic/article.png" alt="文章"></a></li>
+                                        <li><a href="/about"><img class="nav-comic-word" src="/assets/img/nav-comic/about.png" alt="关于我"></a></li>
+                                        <li><a href="/contact"><img class="nav-comic-word" src="/assets/img/nav-comic/message.png" alt="留言"></a></li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        </div>
+                        <div class="col-xl-2 col-lg-2 col-6">
+                            <div class="pl-header-action text-end">
+                                <a href="#" class="pl-header-action-search"><i class="fal fa-search"></i></a>
+                                <button class="pl-header-action-bar side-toggle"><i class="fal fa-bars"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- header area end -->
+
+        <main>
+            <!-- banner area start -->
+
+            <section class="pl-banner-area breadcrumb-height pl-breadcrumb-banner d-flex align-items-center" data-background="/assets/img/services/services-bg.jpg">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="pl-breadcrumb-wrap text-center">
+                                <h2 class="pl-breadcrumb-title wow fadeInUp" data-wow-delay="0.1s">文章详情</h2>
+                                <div class="pl-breadcrumb-list wow fadeInUp" data-wow-delay="0.3s">
+                                    <a href="/">首页</a>
+                                    <a href="/blog">文章</a>
+                                    <span>文章详情</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- banner area end -->
+
+            <!-- blog details area start -->
+
+            <section class="pl-blog-details-area pt-120 pb-50">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-xl-8 col-lg-8">
+                            <div class="pl-blog-details-wrapper mb-65">
+                                <div class="pl-blog-details-img w_img wow fadeInUp" data-wow-delay="0.1s" id="api-post-image">
+
+                                </div>
+                                <div class="pl-blog-details-content">
+                                    <div class="pl-blog-details-content-meta mb-10 wow fadeInUp" data-wow-delay="0.1s" id="api-post-meta">
+                                        <a href="/blog"><img src="/assets/img/blog/author.jpg" alt="img"> 林屿</a>
+                                        <span><i class="fal fa-calendar-alt"></i> 2026年11月26日</span>
+                                        <span><i class="fal fa-comments-alt"></i> 6 分钟阅读</span>
+                                    </div>
+                                    <h3 class="pl-blog-details-content-title mb-20 wow fadeInUp" data-wow-delay="0.1s" id="api-post-title">
+                                        在城市里，留一块慢下来的地方
+                                    </h3>
+                                    <div class="pl-blog-details-content-text mb-35" id="api-post-paragraphs"></div>
+                                    <div class="pl-blog-quote mb-35 wow fadeInUp" data-wow-delay="0.1s">
+                                        <span class="pl-blog-quote-icon mb-25"><i class="fal fa-quote-left"></i></span>
+                                        <p class="pl-blog-quote-text mb-20" id="api-post-quote">
+                                            后来我发现，慢下来不是要逃开日常，而是重新看见正在发生的事。
+                                        </p>
+                                        <span class="pl-blog-quote-author">林屿</span>
+                                    </div>
+                                    <div class="pl-blog-details-tag wow fadeInUp" data-wow-delay="0.1s">
+                                        <h6 class="pl-blog-details-tag-title mb-sm-0">文章标签：</h6>
+                                        <div class="pl-blog-details-tag-list">
+                                            <a href="/blog">写作练习</a>
+                                            <a href="/blog">网页</a>
+                                            <a href="/blog">生活</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="blog-details-comments-wrap mb-65">
+                                <h5 class="blog-details-comments-title">留言</h5>
+                                <div class="pl-comments-box-wrap" id="api-post-comments">
+                                </div>
+                            </div>
+                            <div class="blog-replay-form mb-70">
+                                <h4 class="blog-details-comments-title mb-45">留下一条留言</h4>
+                                <form action="#" id="api-comment-form">
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <input type="text" name="name" id="name" placeholder="你的称呼" required maxlength="40">
+                                        </div>
+                                        <div class="col-12">
+                                            <input type="email" name="email" id="email" placeholder="邮箱（选填）">
+                                        </div>
+                                        <div class="col-12">
+                                            <textarea name="comments" id="comments" cols="30" rows="10" placeholder="写下你的想法……" required maxlength="1200"></textarea>
+                                        </div>
+                                        <div class="col-12">
+                                            <button type="submit" class="pl-theme-btn">发送留言</button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-lg-4">
+                            <div class="pl-blog-sidebar ml-50">
+                                <div class="pl-blog-widget mb-45 wow fadeInUp" data-wow-delay="0.1s">
+                                    <form action="#" class="pl-blog-widget-search">
+                                        <input type="text" placeholder="Search">
+                                        <button type="submit"><i class="fal fa-search"></i></button>
+                                    </form>
+                                </div>
+                                <div class="pl-blog-widget mb-45 wow fadeInUp" data-wow-delay="0.3s">
+                                    <h5 class="pl-blog-widget-title mb-30 pb-10">最近常读</h5>
+                                    <div class="pl-blog-widget-post-list" data-related-posts></div>
+                                </div>
+                                <div class="pl-blog-widget mb-45 wow fadeInUp" data-wow-delay="0.5s">
+                                    <h5 class="pl-blog-widget-title mb-20 pb-10">文章分类</h5>
+                                    <div class="pl-blog-widget-category" data-post-categories></div>
+                                </div>
+                                <div class="pl-blog-widget mb-45 wow fadeInUp" data-wow-delay="0.7s">
+                                    <h5 class="pl-blog-widget-title mb-30 pb-10">文章标签</h5>
+                                    <div class="pl-blog-widget-tag" data-post-tags></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- blog details area end -->
+
+
+        </main>
+        <!-- footer area start -->
+        <footer class="pl-footer-area">
+            <div class="pl-footer-top pt-235 pb-80">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-xl-3 col-lg-3 col-md-4 col-sm-4 mb-40 d-flex justify-content-lg-end">
+                            <div class="pl-footer-widget wow fadeInUp" data-wow-delay="0.3s">
+                                <h5 class="pl-footer-widget-title mb-40">快速导航</h5>
+                                <div class="pl-footer-widget-menu">
+                                    <ul>
+                                        <li><a href="/">首页</a></li>
+                                        <li><a href="/blog">文章</a></li>
+                                        <li><a href="/about">关于我</a></li>
+                                        <li><a href="/contact">留言</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-6 col-lg-6 col-md-8 col-sm-8 mb-40 d-flex justify-content-lg-center">
+                            <div class="pl-footer-widget wow fadeInUp" data-wow-delay="0.5s">
+                                <h5 class="pl-footer-widget-title mb-40">最新文章</h5>
+                                <div class="pl-footer-widget-blog-list" data-footer-posts></div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-lg-3 col-md-4 col-sm-4 mb-40">
+                            <div class="pl-footer-widget wow fadeInUp" data-wow-delay="0.7s">
+                                <h5 class="pl-footer-widget-title mb-40">留言</h5>
+                                <div class="pl-footer-widget-contact mb-15 pl-location">
+                                    <span>常住：</span>
+                                    <p>中国·杭州</p>
+                                </div>
+                                <div class="pl-footer-widget-contact mb-15 pl-phone">
+                                    <span>联系：</span>
+                                    <a href="/contact">请通过留言联系</a>
+                                    <a href="/contact">欢迎来信交流</a>
+                                </div>
+                                <div class="pl-footer-widget-contact pl-email">
+                                    <span>邮筱：</span>
+                                    <a href="mailto:hello@zijiandaily.cn">hello@zijiandaily.cn</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="pl-footer-copyright pt-35 pb-25">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-xl-6 col-md-6 mb-10">
+                            <div class="pl-footer-copyright-text wow fadeInUp" data-wow-delay="0.1s">
+                                <p>© 2025 亿轨星途</p>
+                            </div>
+                        </div>
+                        <div class="col-xl-6 col-md-6 mb-10">
+                            <div class="pl-footer-copyright-menu wow fadeInUp" data-wow-delay="0.3s">
+                                <ul>
+                                    <li>
+                                        <a href="#">站点地图</a>
+                                        <a class="admin-login-link" href="/admin/login"><i class="fal fa-lock" aria-hidden="true"></i>管理员登录</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-12 site-filing-info" aria-label="备案信息">
+                            <span>工信部备案：备案号待补充</span>
+                            <span>网安备案：备案号待补充</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </footer>
+        <!-- footer area end -->
+
+        <!-- back to top start -->
+        <div class="progress-wrap">
+            <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+            <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98" />
+            </svg>
+        </div>
+        <!-- back to top end -->
+
+		<!-- JS here -->
+  </div>
 </template>
+
+<script setup lang="ts">
+import { onMounted } from 'vue'
+import { mountLegacyPage } from '@/legacy/mountLegacyPage'
+
+onMounted(() => mountLegacyPage({ bodyClass: "interior-comic blog-detail-page", title: "亿轨星途", scripts: ["/assets/js/jquery.min.js", "/assets/js/bootstrap.bundle.min.js", "/assets/js/swipper-bundle.min.js", "/assets/js/jquery.meanmenu.min.js", "/assets/js/wow.min.js", "/assets/js/jquery.nice-select.min.js", "/assets/js/jquery.scrollUp.min.js", "/assets/js/jquery.magnific-popup.min.js", "/assets/js/imagesloaded.pkgd.min.js", "/assets/js/isotope.pkgd.min.js", "/assets/js/odometer.min.js", "/assets/js/appear.min.js", "/assets/js/animated-headline.js", "/assets/js/back-to-top.min.js", "/assets/js/vanilla-tilt.min.js", "/assets/js/main.js", "/assets/js/blog-api.js"] }))
+</script>

@@ -1,0 +1,61 @@
+(() => {
+  const root = document.querySelector('[data-featured-stories]');
+  if (!root) return;
+
+  const grid = root.querySelector('#featured-stories-grid');
+  const revealObserver = 'IntersectionObserver' in window
+    ? new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 })
+    : null;
+  function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+  }
+
+  function articleHref(post) {
+    return `blog-details.html?slug=${encodeURIComponent(post.slug || '')}`;
+  }
+
+  function renderCard(post, index) {
+    const href = articleHref(post);
+    const date = String(post.date || '').replaceAll('-', '.').slice(0, 10);
+    const image = post.image || '';
+    const panelNumber = String(index + 1).padStart(2, '0');
+    return `<article class="featured-story-card panel-${index + 1}" data-reveal style="--reveal-index: ${index}">
+      <a class="featured-story-image-link${image ? '' : ' is-empty'}" href="${href}" tabindex="-1" aria-hidden="true">${image ? `<img class="featured-story-image" src="${escapeHTML(image)}" alt="" loading="lazy">` : '<span class="featured-story-image-placeholder"></span>'}</a>
+      <div class="featured-story-body">
+        <div class="featured-story-meta"><span class="featured-story-category">${escapeHTML(post.category || '随笔')}</span><span>${escapeHTML(date)}</span><span>${escapeHTML(post.read_minutes || 5)} 分钟</span></div>
+        <h3 class="featured-story-title"><a href="${href}">${escapeHTML(post.title)}</a></h3>
+        <p class="featured-story-excerpt">${escapeHTML(post.excerpt || post.summary || '')}</p>
+        <div class="featured-story-footer"><span>林屿 · 字间日常</span><a href="${href}" aria-label="阅读文章：${escapeHTML(post.title)}">↗</a></div>
+      </div>
+      <svg class="featured-story-panel-mark" viewBox="0 0 60 60" aria-hidden="true" focusable="false"><path d="M2 2h56v56H2z"/><text x="30" y="39">${panelNumber}</text></svg>
+    </article>`;
+  }
+
+  function showPosts(posts) {
+    if (!posts.length) {
+      grid.innerHTML = '<p class="featured-stories-empty" role="status">还没有精选文章，稍后再来看看。</p>';
+      return;
+    }
+    grid.innerHTML = posts.slice(0, 6).map(renderCard).join('');
+    const cards = grid.querySelectorAll('[data-reveal]');
+    cards.forEach((card) => {
+      if (revealObserver) revealObserver.observe(card);
+      else card.classList.add('is-visible');
+    });
+  }
+
+  fetch('/api/posts?featured=true&size=6')
+    .then((response) => response.ok ? response.json() : Promise.reject(new Error('文章接口不可用')))
+    .then((envelope) => {
+      const page = envelope.data || envelope;
+      const posts = (page.items || []).map((post) => ({ ...post, date: post.publishedAt, read_minutes: post.readMinutes, image: post.coverUrl }));
+      showPosts(posts);
+    })
+    .catch(() => showPosts([]));
+})();
