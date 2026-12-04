@@ -5,23 +5,32 @@
 - 进度：建立 Vue 3/Vite/TypeScript 工程基线；新增公开站点和后台 CMS 的 OpenAPI 3 草案。
 - 变更：动态路由壳、暗色品牌起始页、路由占位页、Vue Query/Pinia 插件、`@` 路径别名、Vite `/api` 与 `/media` 开发代理。
 - 资源：删除 Vite 默认 logo、hero、counter 和空模板内容。尚未迁移任何旧素材，等待 `docs/assets/` 白名单。
-- API：草案 `docs/api/openapi.yaml`，版本 `0.1.0-draft`；等待主协调者和后端确认后冻结。
+- API：契约 `docs/api/openapi.yaml`，版本 `0.1.0-draft`，主协调者评审冻结；提交 `dd18364`。
 - 验证：`npm run type-check`、`npm run build` 通过；`npx --yes @redocly/cli lint docs/api/openapi.yaml` 验证结构有效，剩余 22 条非阻断 warning（Tag description/license 元信息及若干管理端未显式列出 4xx 响应）。
 - 提交：`1182f0d docs(素材): 完成前端素材引用与迁移审计`；`61f0dbd feat(前端): 初始化Vue工程并提交API契约草案`。
-- 风险/下一步：未获批媒体来源前不复制图像。下一步按 OpenAPI 审阅意见完成合同冻结，再实现公共页面组件和 API client。
+- 风险/下一步：未获批媒体来源前不复制图像。API 契约已冻结，继续完成公开页和 API client。
 
 ## 2026-12-04 — API 契约冻结候选
 
 - 变更：增加 CSRF bootstrap `GET /api/admin/auth/csrf`；管理员消息 PATCH 要求至少传 `status` 或 `adminNote`；补全公开分类、标签/分类 CRUD、媒体删除、消息处理、公开/管理评论字段隔离、强类型首页配置和文章列表摘要 DTO。
 - 契约：OpenAPI `0.1.0-draft`，已由主协调者审阅同意冻结；含公开文章/分类/评论/留言、管理员认证/文章/分类标签/媒体/互动/站点设置/仪表盘。
 - 验证：Redocly 结构有效；23 项建议性 warning，主要是部分管理操作未显式重复声明 4xx 响应及文档 tag/license 元信息。
-- 提交：待契约增量提交后回填 hash。
-- 下一项工作：主协调者同步冻结契约至后端；前端开始实现类型化 API client 和首页/列表垂直功能。
+- 提交：`dd18364 docs(api): 冻结前后端接口契约草案`。
+- 下一项工作：主协调者已同步冻结契约至后端；前端继续实现类型化 API client 和公开功能。
 
 ## 2026-12-04 — 公开博客列表与筛选
 
 - 变更：添加共享公开站点导航/页脚、文章列表、分类查询、关键词/阅读时长/排序/分页 query state、加载骨架、空态、错误重试和 API 错误类型。
 - 素材：只复制 `hard-assets.csv` 白名单中的 9 个实际引用硬性 UI 文件，逐文件校验 SHA-256；记录于 `docs/assets/migrated-hard-assets.csv`。品牌和来源图的最终许可仍须负责人复核；文章封面/角色/图库候选没有迁入静态资源。
 - 测试：`npm run type-check`、`npm run build`、`npm run test:unit` 通过（2 个测试文件、6 项测试）。Playwright 用契约响应模拟 `/api/categories` 与 `/api/posts`，验证分类选择、搜索 URL 状态、文章卡片、桌面/390px 窄屏与控制台；窄屏 `scrollWidth=390`，console 0 error/warning。真实服务端未在 5174 启动，独立请求时代理返回 502，列表显示重试错误态。
-- 提交：待博客垂直切片提交后回填哈希。
+- 提交：`26def74 feat(博客): 完成文章筛选和分页列表`。
+- 提交：`26def74 feat(博客): 完成文章筛选和分页列表`。
 - 下一步：接入文章详情和评论页，再实现联系表单、登录与管理端；等待后端服务可联调。
+
+## 2026-12-04 — 文章详情与评论垂直切片
+
+- 变更：文章详情通过冻结 API 读取正文/封面/引用/标签；添加审核通过评论列表和待审评论提交表单；Markdown 使用 Marked 渲染并以 DOMPurify 白名单清理；API client 对写请求先获取 CSRF token 并发送 `X-XSRF-TOKEN`。
+- 依赖：加入 `dompurify@^3.5.1`，lockfile 锁定实际解析版本；不把 Markdown HTML 未清理地输出。
+- 测试：`npm run type-check`、`npm run build`、`npm run test:unit` 通过（3 个测试文件、8 项测试，含脚本和危险属性清理）。Playwright API mock 验证文章标题/元信息/Markdown/评论显示，危险 `<script>` 和 `onerror` 属性未出现在 DOM；模拟评论提交后显示“评论已提交，审核通过后将显示”。无后端时首次 CSRF bootstrap 返回 502；mock CSRF 后提交流程通过。
+- 提交：待本切片提交后补充哈希。
+- 风险/下一步：后端实际会话 cookie/CSRF 行为需要服务端联调；首页和文章页图片未审批或批准媒体 ID 前不静态迁入。

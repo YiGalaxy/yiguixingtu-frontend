@@ -22,6 +22,33 @@ export interface PublicPost {
   authorName: string
 }
 
+export interface PostDetail extends PublicPost {
+  bodyMarkdown: string
+  quote?: string
+  seoTitle?: string
+  seoDescription?: string
+}
+
+export interface PublicComment {
+  id: number
+  postSlug: string
+  name: string
+  body: string
+  createdAt: string
+}
+
+export interface CommentSubmission {
+  name: string
+  email?: string
+  body: string
+}
+
+export interface SubmissionResult {
+  id: number
+  status: 'pending' | 'new'
+  message: string
+}
+
 export interface PageData<T> {
   items: T[]
   page: number
@@ -48,6 +75,21 @@ export interface SiteConfig {
 
 export function getSite(): Promise<SiteConfig> {
   return apiRequest<SiteConfig>('/api/site')
+}
+
+export function getPost(slug: string): Promise<PostDetail> {
+  return apiRequest<PostDetail>(`/api/posts/${encodeURIComponent(slug)}`)
+}
+
+export function getComments(slug: string, page = 1): Promise<PageData<PublicComment>> {
+  return apiRequest<PageData<PublicComment>>(`/api/posts/${encodeURIComponent(slug)}/comments?page=${page}&size=20`)
+}
+
+export function submitComment(slug: string, comment: CommentSubmission): Promise<SubmissionResult> {
+  return apiRequest<SubmissionResult>(`/api/posts/${encodeURIComponent(slug)}/comments`, {
+    method: 'POST',
+    body: JSON.stringify(comment),
+  })
 }
 
 export interface PostFilters {

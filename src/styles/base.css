@@ -113,6 +113,47 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .pagination { display: flex; justify-content: center; align-items: center; gap: 1rem; padding: 0 0 3rem; color: var(--muted); }
 .pagination button:disabled { opacity: .4; cursor: not-allowed; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.article-page { max-width: 1040px; }
+.article-content { width: min(100%, 820px); margin: 0 auto; padding: 3rem 0 4rem; }
+.back-link { display: inline-flex; min-height: 40px; align-items: center; margin-bottom: 1.2rem; }
+.article-cover { aspect-ratio: 16 / 8; margin-bottom: 2.5rem; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+.article-cover img { width: 100%; height: 100%; object-fit: cover; }
+.article-header { padding-bottom: 2rem; border-bottom: 1px solid var(--line); }
+.article-header h1 { margin: 0; font-size: clamp(2.5rem, 6vw, 5rem); letter-spacing: -.05em; line-height: 1.15; text-wrap: balance; }
+.article-excerpt { max-width: 44rem; margin: 1.2rem 0; color: #c3bfcb; font-size: 1.1rem; line-height: 1.8; }
+.article-byline { display: flex; align-items: center; gap: 1rem; color: var(--muted); font-size: .82rem; }
+.article-quote { margin: 2.5rem 0; padding: 1rem 1.3rem; border-left: 3px solid var(--accent); background: rgba(157, 140, 255, .08); color: #ded9ef; font-size: 1.1rem; line-height: 1.8; }
+.markdown-content { color: #d8d5dd; font-size: 1.05rem; line-height: 1.95; overflow-wrap: anywhere; }
+.markdown-content > :first-child { margin-top: 0; }
+.markdown-content h1, .markdown-content h2, .markdown-content h3, .markdown-content h4 { margin: 2.3em 0 .8em; color: var(--ink); line-height: 1.35; letter-spacing: -.025em; }
+.markdown-content p { margin: 0 0 1.4em; }
+.markdown-content a { color: #c5baff; text-decoration: underline; text-underline-offset: .18em; }
+.markdown-content img { max-width: 100%; height: auto; border: 1px solid var(--line); }
+.markdown-content pre { overflow: auto; padding: 1rem; border: 1px solid var(--line); background: #111015; color: #ebe7f5; }
+.markdown-content code { padding: .12em .3em; background: rgba(255, 255, 255, .08); font-family: 'Cascadia Code', Consolas, monospace; font-size: .9em; }
+.markdown-content pre code { padding: 0; background: transparent; }
+.markdown-content blockquote { margin: 1.4rem 0; padding-left: 1rem; border-left: 2px solid var(--accent); color: #c1bbcF; }
+.markdown-content table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+.markdown-content th, .markdown-content td { padding: .5rem .7rem; border: 1px solid var(--line); text-align: left; }
+.article-tags { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 2rem; }
+.article-tags span { padding: .35rem .6rem; border: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
+.comments-section { width: min(100%, 820px); margin: 0 auto; padding: 2rem 0 5rem; border-top: 1px solid var(--line); }
+.comment-list { display: grid; gap: 1rem; }
+.comment-item { display: grid; grid-template-columns: 2.5rem 1fr; gap: 1rem; padding: 1rem; border: 1px solid var(--line); background: var(--surface); }
+.comment-mark { display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border: 1px solid rgba(157, 140, 255, .45); background: rgba(118, 98, 239, .14); color: #d7cfff; }
+.comment-heading { display: flex; flex-wrap: wrap; gap: .8rem; align-items: baseline; }
+.comment-heading time { color: var(--muted); font-size: .78rem; }
+.comment-item p { margin: .5rem 0 0; color: #c6c2cd; line-height: 1.7; }
+.comment-form { display: grid; gap: 1rem; margin-top: 2.5rem; padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--line); background: var(--surface); }
+.comment-form h3 { margin: 0 0 .25rem; font-size: 1.3rem; }
+.comment-form label { display: grid; gap: .45rem; color: #d8d4de; font-size: .87rem; }
+.optional { color: var(--muted); font-size: .78rem; }
+.comment-form input, .comment-form textarea { width: 100%; min-height: 44px; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: 3px; background: #0b0a0f; color: var(--ink); }
+.comment-form textarea { min-height: 130px; resize: vertical; }
+.comment-form .primary-link { cursor: pointer; }
+.comment-form .primary-link:disabled { opacity: .55; cursor: wait; }
+.form-message { margin: 0; color: #c7bbff; font-size: .88rem; }
+.form-message-error { color: #f1b7bd; }
 @keyframes skeleton-shine { to { background-position-x: -200%; } }
 
 @media (max-width: 680px) {
