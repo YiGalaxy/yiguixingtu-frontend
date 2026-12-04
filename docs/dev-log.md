@@ -63,3 +63,8 @@
 - 变更：`/admin` 提供文章、草稿、待审核评论和新消息统计及常用操作入口；侧边栏新增概览入口，统计卡片可跳转到相应管理页面。
 - API：通过冻结的 `/api/admin/dashboard` 获取服务端聚合计数；评论和消息页面从仪表盘入口读取 query 筛选。
 - 测试：`npm run type-check`、`npm run build`、`npm run test:unit` 通过（4 个测试文件、18 项测试）。Playwright mock 显示四项指标和导航入口，console 0 error/0 warning。
+
+## 2026-12-04 — 前台配置内容渲染
+
+- 变更：首页读取并显示后台设置的角色图片/对话、图库图片/说明和精选文章；公共页脚展示后台配置链接及站点名称。管理端相关筛选 query 可从仪表盘快捷入口直达。
+- 测试：`npm run type-check`、`npm run build`、`npm run test:unit` 通过（4 个测试文件、18 项测试）。Playwright 以 mock 站点配置检查首页角色、图库、CTA、精选文章和页脚链接均正常渲染，console 0 error/0 warning。

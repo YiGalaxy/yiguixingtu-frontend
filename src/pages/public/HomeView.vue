@@ -16,7 +16,18 @@ const featuredQuery = useQuery({ queryKey: ['public', 'posts', 'featured'], quer
       <h1 id="hero-title">{{ siteQuery.data.value?.heroTitle || '把时间放慢，记下路上的微光。' }}</h1>
       <p class="hero-copy">{{ siteQuery.data.value?.heroDescription || '在亿轨星途，收藏读过的句子、走过的街道，以及那些值得反复回想的小事。' }}</p>
       <RouterLink class="primary-link" :to="siteQuery.data.value?.heroActionUrl || '/blog'">{{ siteQuery.data.value?.heroActionLabel || '从最新文章开始' }} <span aria-hidden="true">↗</span></RouterLink>
+      <div v-if="siteQuery.data.value?.heroCharacters?.length" class="hero-character-list" aria-label="首页角色">
+        <article v-for="character in [...siteQuery.data.value.heroCharacters].sort((a, b) => a.sortOrder - b.sortOrder)" :key="character.imageMediaId" class="hero-character">
+          <img v-if="character.imageUrl" :src="character.imageUrl" :alt="character.name" />
+          <div><strong>{{ character.name }}</strong><p v-if="character.dialogue.length">{{ character.dialogue[0] }}</p></div>
+        </article>
+      </div>
       <div class="hero-mark" aria-hidden="true">轨</div>
+    </section>
+
+    <section v-if="siteQuery.data.value?.gallery?.length" class="home-gallery-section" aria-labelledby="gallery-title">
+      <div class="section-heading"><div><p class="eyebrow">FIELD NOTES</p><h2 id="gallery-title">途中拾光</h2></div></div>
+      <div class="home-gallery-grid"><article v-for="item in [...siteQuery.data.value.gallery].sort((a, b) => a.sortOrder - b.sortOrder)" :key="item.mediaId" class="home-gallery-item"><img v-if="item.url" :src="item.url" :alt="item.title" loading="lazy" /><div v-else class="gallery-image-placeholder" aria-hidden="true">軌</div><h3>{{ item.title }}</h3><p>{{ item.description }}</p></article></div>
     </section>
 
     <section class="featured-section" aria-labelledby="featured-title">

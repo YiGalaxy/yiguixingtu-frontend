@@ -1,5 +1,11 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
 import { RouterLink } from 'vue-router'
+import { getSite } from '@/services/api/publicApi'
+
+const siteQuery = useQuery({ queryKey: ['public', 'site'], queryFn: getSite })
+const footerLinks = computed(() => [...(siteQuery.data.value?.footerLinks || [])].filter((link) => link.enabled).sort((a, b) => a.sortOrder - b.sortOrder))
 </script>
 
 <template>
@@ -15,7 +21,8 @@ import { RouterLink } from 'vue-router'
     </header>
     <slot />
     <footer class="site-footer">
-      <span>© 2026 亿轨星途</span>
+      <span>© {{ new Date().getFullYear() }} {{ siteQuery.data.value?.siteTitle || '亿轨星途' }}</span>
+      <nav v-if="footerLinks.length" class="footer-custom-links" aria-label="页脚链接"><a v-for="link in footerLinks" :key="`${link.label}-${link.url}`" :href="link.url">{{ link.label }}</a></nav>
       <RouterLink to="/admin/login">管理员登录 <span aria-hidden="true">↗</span></RouterLink>
     </footer>
   </div>

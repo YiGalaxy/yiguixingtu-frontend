@@ -153,8 +153,8 @@ export interface SiteConfig {
   location?: string
   socialLinks?: Array<{ platform: string; label: string; url: string; sortOrder: number; enabled: boolean }>
   footerLinks?: Array<{ label: string; url: string; sortOrder: number; enabled: boolean }>
-  gallery?: Array<{ mediaId: number; title: string; description: string; sortOrder: number; enabled: boolean }>
-  heroCharacters?: Array<{ name: string; imageMediaId: number; dialogue: string[]; sortOrder: number; enabled: boolean }>
+  gallery?: Array<{ mediaId: number; url?: string; title: string; description: string; sortOrder: number; enabled: boolean }>
+  heroCharacters?: Array<{ name: string; imageMediaId: number; imageUrl?: string; dialogue: string[]; sortOrder: number; enabled: boolean }>
   featuredPostSlugs?: string[]
 }
 
