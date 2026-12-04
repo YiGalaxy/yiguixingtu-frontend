@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useRoute } from 'vue-router'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { getAdminComments, moderateAdminComment } from '@/services/api/adminApi'
 import type { AdminComment } from '@/services/api/publicApi'
 
 const queryClient = useQueryClient()
-const page = ref(1)
-const status = ref<'' | AdminComment['status']>('pending')
+const route = useRoute()
+const page = ref(Number(route.query.page) || 1)
+const status = ref<'' | AdminComment['status']>(route.query.status === 'approved' || route.query.status === 'rejected' || route.query.status === 'spam' || route.query.status === 'pending' ? route.query.status : 'pending')
 const queryKey = computed(() => ['admin', 'comments', page.value, status.value])
 const commentsQuery = useQuery({ queryKey, queryFn: () => getAdminComments({ page: page.value, size: 20, status: status.value || undefined }) })
 const feedback = ref('')

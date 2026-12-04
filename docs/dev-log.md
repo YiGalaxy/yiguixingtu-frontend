@@ -57,3 +57,9 @@
 - API：对应冻结契约 `/api/admin/messages`、`/api/admin/comments`、`/api/admin/media`、`/api/admin/site-settings`，所有写请求遵循 CSRF token 流程。
 - 测试：`npm run type-check`、`npm run build`、`npm run test:unit` 通过（4 个测试文件、17 项测试）。单测覆盖消息筛选/备注/状态、评论审核、媒体分页删除和 CSRF；Playwright mock 检查消息列表与状态操作、评论审核列表、媒体卡片、完整站点设置表单，console 0 error/0 warning。
 - 风险/下一步：媒体删除引用冲突等边界由后端 API 返回，前端显示服务端错误；真实数据库、媒体存储与会话联调待完整 Docker 环境启动。
+
+## 2026-12-04 — 管理仪表盘
+
+- 变更：`/admin` 提供文章、草稿、待审核评论和新消息统计及常用操作入口；侧边栏新增概览入口，统计卡片可跳转到相应管理页面。
+- API：通过冻结的 `/api/admin/dashboard` 获取服务端聚合计数；评论和消息页面从仪表盘入口读取 query 筛选。
+- 测试：`npm run type-check`、`npm run build`、`npm run test:unit` 通过（4 个测试文件、18 项测试）。Playwright mock 显示四项指标和导航入口，console 0 error/0 warning。

@@ -7,7 +7,7 @@ const routes = [
   { path: '/about', name: 'about', component: () => import('@/pages/public/AboutView.vue'), meta: { title: '关于我' } },
   { path: '/contact', name: 'contact', component: () => import('@/pages/public/ContactView.vue'), meta: { title: '留言' } },
   { path: '/admin/login', name: 'admin-login', component: () => import('@/pages/admin/AdminLoginView.vue'), meta: { title: '管理员登录' } },
-  { path: '/admin', redirect: '/admin/posts' },
+  { path: '/admin', name: 'admin-dashboard', component: () => import('@/pages/admin/AdminDashboardView.vue'), meta: { title: '仪表盘', requiresAdmin: true } },
   { path: '/admin/posts', name: 'admin-posts', component: () => import('@/pages/admin/AdminPostsView.vue'), meta: { title: '文章管理', requiresAdmin: true } },
   { path: '/admin/posts/new', name: 'admin-post-create', component: () => import('@/pages/admin/AdminPostEditorView.vue'), meta: { title: '新建文章', requiresAdmin: true } },
   { path: '/admin/posts/:id/edit', name: 'admin-post-edit', component: () => import('@/pages/admin/AdminPostEditorView.vue'), meta: { title: '编辑文章', requiresAdmin: true } },

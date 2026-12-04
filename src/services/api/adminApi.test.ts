@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { clearCsrfToken } from './client'
-import { createAdminPost, deleteAdminMedia, getAdminComments, getAdminMedia, getAdminMessages, getAdminSiteSettings, loginAdmin, moderateAdminComment, updateAdminMessage, updateAdminPostStatus, updateAdminSiteSettings, uploadAdminMedia } from './adminApi'
+import { createAdminPost, deleteAdminMedia, getAdminComments, getAdminDashboard, getAdminMedia, getAdminMessages, getAdminSiteSettings, loginAdmin, moderateAdminComment, updateAdminMessage, updateAdminPostStatus, updateAdminSiteSettings, uploadAdminMedia } from './adminApi'
 
 afterEach(() => {
   clearCsrfToken()
@@ -168,5 +168,13 @@ describe('admin API services', () => {
     expect(calls[2].url).toBe('/api/admin/media/3')
     expect(calls[2].init?.method).toBe('DELETE')
     expect(new Headers(calls[2].init?.headers).get('X-XSRF-TOKEN')).toBe('csrf-library')
+  })
+
+  it('loads dashboard counts from the authenticated dashboard endpoint', async () => {
+    const fetchMock = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ code: 'OK', message: '成功', traceId: 'dashboard', data: { publishedPosts: 18, drafts: 3, pendingComments: 2, newMessages: 4 } }), { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    expect(await getAdminDashboard()).toEqual({ publishedPosts: 18, drafts: 3, pendingComments: 2, newMessages: 4 })
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/admin/dashboard')
   })
 })

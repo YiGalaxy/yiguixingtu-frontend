@@ -1,5 +1,5 @@
 import { apiRequest, clearCsrfToken } from './client'
-import type { AdminComment, AdminMessage, AdminPost, AdminPostSummary, AdminUser, Category, MediaAsset, PageData, PostWrite, SiteConfig, Tag } from './publicApi'
+import type { AdminComment, AdminDashboard, AdminMessage, AdminPost, AdminPostSummary, AdminUser, Category, MediaAsset, PageData, PostWrite, SiteConfig, Tag } from './publicApi'
 
 export function loginAdmin(username: string, password: string): Promise<AdminUser> {
   return apiRequest<AdminUser>('/api/admin/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) })
@@ -12,6 +12,10 @@ export async function logoutAdmin(): Promise<void> {
 
 export function getCurrentAdmin(): Promise<AdminUser> {
   return apiRequest<AdminUser>('/api/admin/auth/me')
+}
+
+export function getAdminDashboard(): Promise<AdminDashboard> {
+  return apiRequest<AdminDashboard>('/api/admin/dashboard')
 }
 
 export function getAdminPosts(filters: { page: number; size: number; status?: string; q?: string; categoryId?: number }): Promise<PageData<AdminPostSummary>> {

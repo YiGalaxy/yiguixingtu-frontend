@@ -207,6 +207,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .media-card-copy strong { overflow: hidden; font-size: .76rem; text-overflow: ellipsis; white-space: nowrap; }
 .media-card-copy small { color: var(--muted); font-size: .69rem; }
 .media-card-copy .link-button { justify-self: start; }
+.dashboard-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; }
+.dashboard-metric { display: grid; min-height: 10rem; align-content: space-between; padding: 1.1rem; transition: border-color .18s ease, transform .18s ease; }
+.dashboard-metric:hover { transform: translateY(-2px); border-color: rgba(157, 140, 255, .48); }
+.dashboard-metric > span:first-child { color: var(--muted); font-size: .8rem; }
+.dashboard-metric strong { font-size: clamp(2rem, 4vw, 3rem); font-weight: 600; letter-spacing: -.05em; }
+.dashboard-metric .dashboard-metric-link { color: #c9bfff; font-size: .75rem; }
+.dashboard-shortcuts { margin-top: 2rem; }
+.dashboard-shortcuts h2 { margin-bottom: .8rem; font-size: 1rem; }
+.dashboard-shortcuts > div { display: flex; flex-wrap: wrap; gap: .65rem; }
+.dashboard-shortcuts a { display: inline-flex; min-height: 42px; align-items: center; gap: .6rem; padding: .6rem .8rem; border: 1px solid var(--line); color: #d7d0ed; font-size: .82rem; }
 .settings-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
 .comment-list { display: grid; gap: 1rem; }
 .comment-item { display: grid; grid-template-columns: 2.5rem 1fr; gap: 1rem; padding: 1rem; border: 1px solid var(--line); background: var(--surface); }
@@ -350,6 +360,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .admin-content { padding: 1rem .8rem; }
   .admin-page-heading { align-items: flex-start; flex-direction: column; }
   .editor-layout { grid-template-columns: 1fr; }
+  .dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .about-panel, .contact-layout { grid-template-columns: 1fr; }
   .about-monogram { width: min(100%, 16rem); }
   .contact-aside { position: static; }

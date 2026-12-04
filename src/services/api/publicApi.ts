@@ -67,6 +67,13 @@ export interface AdminComment extends PublicComment {
   status: 'pending' | 'approved' | 'rejected' | 'spam'
 }
 
+export interface AdminDashboard {
+  publishedPosts: number
+  drafts: number
+  pendingComments: number
+  newMessages: number
+}
+
 export interface AdminUser {
   id: number
   username: string

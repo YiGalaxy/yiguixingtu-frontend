@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useRoute } from 'vue-router'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { getAdminMessages, updateAdminMessage } from '@/services/api/adminApi'
 import type { AdminMessage } from '@/services/api/publicApi'
 
 const queryClient = useQueryClient()
-const page = ref(1)
-const source = ref<'' | AdminMessage['source']>('')
-const status = ref<'' | AdminMessage['status']>('')
+const route = useRoute()
+const page = ref(Number(route.query.page) || 1)
+const source = ref<'' | AdminMessage['source']>(route.query.source === 'contact' || route.query.source === 'guestbook' ? route.query.source : '')
+const status = ref<'' | AdminMessage['status']>(route.query.status === 'new' || route.query.status === 'in_progress' || route.query.status === 'resolved' || route.query.status === 'spam' ? route.query.status : '')
 const queryKey = computed(() => ['admin', 'messages', page.value, source.value, status.value])
 const messagesQuery = useQuery({ queryKey, queryFn: () => getAdminMessages({ page: page.value, size: 12, source: source.value || undefined, status: status.value || undefined }) })
 const noteDrafts = ref<Record<number, string>>({})

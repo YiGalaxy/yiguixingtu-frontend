@@ -11,8 +11,10 @@ const logout = useMutation({ mutationFn: logoutAdmin, onSuccess: () => { queryCl
 <template>
   <div class="admin-layout">
     <aside class="admin-sidebar">
-      <RouterLink class="admin-brand" to="/admin/posts"><img src="/assets/img/favicon.png" alt="" /><span><strong>亿轨星途</strong><small>管理后台</small></span></RouterLink>
+      <RouterLink class="admin-brand" to="/admin"><img src="/assets/img/favicon.png" alt="" /><span><strong>亿轨星途</strong><small>管理后台</small></span></RouterLink>
       <nav aria-label="后台导航">
+        <p class="nav-caption">概览</p>
+        <RouterLink to="/admin" exact-active-class="router-link-active">仪表盘</RouterLink>
         <p class="nav-caption">内容管理</p>
         <RouterLink to="/admin/posts">文章管理</RouterLink>
         <RouterLink to="/admin/posts/new">新建文章</RouterLink>
