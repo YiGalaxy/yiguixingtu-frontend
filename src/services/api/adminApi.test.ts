@@ -86,7 +86,7 @@ describe('admin API services', () => {
 
   it('reads and updates site settings through the frozen admin endpoints', async () => {
     const calls: Array<{ url: string; init?: RequestInit }> = []
-    const settings = { siteTitle: '亿轨星途', heroTitle: '记录星途', authorName: '远行者' }
+    const settings = { siteTitle: '亿轨星途', heroTitle: '记录星途', authorName: '远行者', socialLinks: [{ platform: 'facebook', label: 'Facebook', url: 'https://facebook.com/example', sortOrder: 1, enabled: true }] }
     const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
       calls.push({ url: String(input), init })
       const data = String(input).endsWith('/csrf') ? { headerName: 'X-XSRF-TOKEN', token: 'csrf-settings' } : settings

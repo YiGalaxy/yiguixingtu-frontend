@@ -115,14 +115,7 @@
                                 </div>
                                 <div class="pl-banner-social wow fadeInUp" data-wow-delay="0.3s">
                                     <span>关注我</span>
-                                    <div class="pl-banner-social-icon">
-                                        <a href="#" aria-label="QQ"><i class="fab fa-qq" aria-hidden="true"></i></a>
-                                        <a href="#" aria-label="微信"><i class="fab fa-weixin" aria-hidden="true"></i></a>
-                                        <a href="#" aria-label="哔哩哔哩"><span aria-hidden="true">哔</span></a>
-                                        <a href="#" aria-label="X"><span aria-hidden="true">X</span></a>
-                                        <a href="#" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
-                                        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
-                                    </div>
+                                    <SocialLinks class="pl-banner-social-icon" />
                                 </div>
                             </div>
                         </div>
@@ -432,6 +425,7 @@
 import { onMounted, ref } from 'vue'
 import HomeIntro from '@/components/intro/HomeIntro.vue'
 import { rememberHomeIntro, shouldPlayHomeIntro } from '@/components/intro/homeIntroVisit'
+import SocialLinks from '@/components/SocialLinks.vue'
 import { mountLegacyPage } from '@/legacy/mountLegacyPage'
 
 const introPreview = new URLSearchParams(window.location.search).get('intro') === 'preview'

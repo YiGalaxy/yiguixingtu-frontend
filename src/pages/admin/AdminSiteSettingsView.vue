@@ -4,15 +4,24 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { getAdminSiteSettings, updateAdminSiteSettings } from '@/services/api/adminApi'
 import type { SiteConfig } from '@/services/api/publicApi'
+import { socialFormLinks, socialUrl } from '@/features/site/socialLinks'
 
 const queryClient = useQueryClient()
 const settingsQuery = useQuery({ queryKey: ['admin', 'site-settings'], queryFn: getAdminSiteSettings })
 const form = reactive<SiteConfig>({ siteTitle: '', heroTitle: '', heroDescription: '', heroActionLabel: '', heroActionUrl: '', authorName: '', authorBio: '', contactEmail: '', location: '' })
 const feedback = reactive({ message: '', error: false })
-watch(() => settingsQuery.data.value, (settings) => { if (settings) Object.assign(form, settings) }, { immediate: true })
+function assignSettings(settings: SiteConfig): void {
+  Object.assign(form, JSON.parse(JSON.stringify(settings)))
+  form.socialLinks = socialFormLinks(settings.socialLinks)
+}
+watch(() => settingsQuery.data.value, (settings) => { if (settings) assignSettings(settings) }, { immediate: true })
 const saveMutation = useMutation({
-  mutationFn: () => updateAdminSiteSettings({ ...form }),
-  onSuccess: async (settings) => { Object.assign(form, settings); feedback.error = false; feedback.message = '站点设置已保存。'; await queryClient.invalidateQueries({ queryKey: ['public', 'site'] }) },
+  mutationFn: () => {
+    const invalid = form.socialLinks?.find((link) => link.enabled && !socialUrl(link.url))
+    if (invalid) throw new Error(`请填写${invalid.label || invalid.platform}的有效链接，或关闭该平台。`)
+    return updateAdminSiteSettings(JSON.parse(JSON.stringify(form)))
+  },
+  onSuccess: async (settings) => { assignSettings(settings); queryClient.setQueryData(['admin', 'site-settings'], settings); feedback.error = false; feedback.message = '站点设置已保存。'; await queryClient.invalidateQueries({ queryKey: ['public', 'site'] }) },
   onError: (error) => { feedback.error = true; feedback.message = error instanceof Error ? error.message : '设置保存失败，请稍后重试。' },
 })
 function addSocialLink(): void { form.socialLinks = [...(form.socialLinks || []), { platform: 'other', label: '', url: '', sortOrder: (form.socialLinks?.length || 0) + 1, enabled: true }] }
@@ -43,8 +52,8 @@ function setDialogue(index: number, text: string): void {
         <div class="settings-row"><label>联系邮箱<input v-model="form.contactEmail" type="email" maxlength="200" /></label><label>所在地区<input v-model="form.location" maxlength="120" /></label></div>
       </section>
       <section class="admin-panel settings-panel"><header class="settings-list-heading"><div><p class="eyebrow">SOCIAL LINKS</p><h2>社交链接</h2></div><button class="admin-secondary-button" type="button" @click="addSocialLink">添加链接</button></header>
-        <p v-if="!form.socialLinks?.length" class="muted-copy">暂无社交链接。</p>
-        <article v-for="(link, index) in form.socialLinks || []" :key="`social-${index}`" class="settings-item-row"><label>平台<select v-model="link.platform"><option value="qq">QQ</option><option value="wechat">微信</option><option value="bilibili">哔哩哔哩</option><option value="x">X</option><option value="github">GitHub</option><option value="email">邮箱</option><option value="other">其他</option></select></label><label>显示名称<input v-model="link.label" maxlength="80" /></label><label>链接地址<input v-model="link.url" maxlength="500" /></label><label>排序<input v-model.number="link.sortOrder" type="number" /></label><label class="settings-enabled"><input v-model="link.enabled" type="checkbox" />启用</label><button class="link-button" type="button" @click="form.socialLinks?.splice(index, 1)">移除</button></article>
+        <p class="muted-copy">这里设置首页及关于页的 QQ、微信、哔哩哔哩、X、GitHub 和 Facebook 图标跳转地址。填写完整链接并启用后生效；微信可填写公众号或二维码图片链接。</p>
+        <article v-for="(link, index) in form.socialLinks || []" :key="`social-${index}`" class="settings-item-row"><label>平台<select v-model="link.platform"><option value="qq">QQ</option><option value="wechat">微信</option><option value="bilibili">哔哩哔哩</option><option value="x">X</option><option value="github">GitHub</option><option value="facebook">Facebook</option><option value="email">邮箱</option><option value="other">其他</option></select></label><label>显示名称<input v-model="link.label" maxlength="80" /></label><label>链接地址<input v-model="link.url" maxlength="500" /></label><label>排序<input v-model.number="link.sortOrder" type="number" /></label><label class="settings-enabled"><input v-model="link.enabled" type="checkbox" />启用</label><button class="link-button" type="button" @click="form.socialLinks?.splice(index, 1)">移除</button></article>
       </section>
       <section class="admin-panel settings-panel"><header class="settings-list-heading"><div><p class="eyebrow">FOOTER LINKS</p><h2>页脚链接</h2></div><button class="admin-secondary-button" type="button" @click="addFooterLink">添加链接</button></header>
         <p v-if="!form.footerLinks?.length" class="muted-copy">暂无自定义页脚链接。</p>

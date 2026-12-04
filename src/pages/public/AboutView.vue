@@ -38,14 +38,7 @@
 
                 </div>
 
-                <div class="top_social footer_social offset_social mt-40 mb-30 about-sidebar-social" aria-label="社交媒体">
-                    <a href="#" aria-label="QQ"><i class="fab fa-qq" aria-hidden="true"></i></a>
-                    <a href="#" aria-label="微信"><i class="fab fa-weixin" aria-hidden="true"></i></a>
-                    <a href="#" aria-label="哔哩哔哩"><span aria-hidden="true">哔</span></a>
-                    <a href="#" aria-label="X"><span aria-hidden="true">X</span></a>
-                    <a href="#" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
-                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
-                </div>
+                <SocialLinks class="top_social footer_social offset_social mt-40 mb-30 about-sidebar-social" />
             </div>
         </div>
         <div class="offcanvas-overlay"></div>
@@ -137,14 +130,7 @@
                                         <h3 class="pl-about-personal-name-title">林屿</h3>
                                         <span>读者留言</span>
                                     </div>
-                                    <div class="pl-about-personal-social mb-40" aria-label="社交媒体">
-                                        <a href="#" aria-label="QQ"><i class="fab fa-qq" aria-hidden="true"></i></a>
-                                        <a href="#" aria-label="微信"><i class="fab fa-weixin" aria-hidden="true"></i></a>
-                                        <a href="#" aria-label="哔哩哔哩"><span aria-hidden="true">哔</span></a>
-                                        <a href="#" aria-label="X"><span aria-hidden="true">X</span></a>
-                                        <a href="#" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
-                                        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
-                                    </div>
+                                    <SocialLinks class="pl-about-personal-social mb-40" />
                                     <div class="pl-about-personal-info">
                                         <h3 class="pl-about-personal-info-title">个人信息</h3>
                                         <table class="pl-about-personal-info-table">
@@ -361,6 +347,7 @@
 
 <script setup lang="ts">
 import { onMounted } from 'vue'
+import SocialLinks from '@/components/SocialLinks.vue'
 import { mountLegacyPage } from '@/legacy/mountLegacyPage'
 
 onMounted(() => mountLegacyPage({ bodyClass: "interior-comic about-page", title: "亿轨星途", scripts: ["/assets/js/jquery.min.js", "/assets/js/bootstrap.bundle.min.js", "/assets/js/swipper-bundle.min.js", "/assets/js/jquery.meanmenu.min.js", "/assets/js/wow.min.js", "/assets/js/jquery.nice-select.min.js", "/assets/js/jquery.scrollUp.min.js", "/assets/js/jquery.magnific-popup.min.js", "/assets/js/imagesloaded.pkgd.min.js", "/assets/js/isotope.pkgd.min.js", "/assets/js/odometer.min.js", "/assets/js/appear.min.js", "/assets/js/animated-headline.js", "/assets/js/back-to-top.min.js", "/assets/js/vanilla-tilt.min.js", "/assets/js/main.js", "/assets/js/blog-api.js"] }))
