@@ -42,6 +42,7 @@
 - 浏览器限制：封面上传 mock 成功后返回 `/media/99/cover.webp`，预览请求因没有 mock 该媒体路径产生 404；页面已显示封面和成功状态。后端媒体 API 已实现，待实际服务联调验证真实响应和图片访问。
 - 提交：本切片验证通过后提交。
 - 浏览器补验：为 `/media/**` 加入有效图片响应 mock 后重新上传封面，页面显示预览，浏览器 console 0 error/0 warning。
+- 提交：`4dd8176 feat(后台): 完成管理员登录和文章管理`。
 - 风险/下一步：真实会话、CSRF 与文章/媒体 API 联调需后端服务运行；继续完善媒体库及站点其余可配置资源。
 
 ## 2026-12-04 — 关于页、联系表单与基础站点设置
@@ -50,6 +51,7 @@
 - API：公开消息按冻结契约写入 `/api/messages`；后台设置使用 `/api/admin/site-settings` GET/PUT，PUT 自动获取并携带 CSRF token。
 - 测试：`npm run type-check`、`npm run build`、`npm run test:unit` 通过（4 个测试文件、14 项测试）。Playwright mock 验证联系表单提交反馈、关于页作者内容、后台读取/保存设置成功状态。
 - 风险/下一步：站点设置页当前覆盖首页与作者基础字段；社交链接、页脚链接、图库和首页角色素材配置还需媒体库管理 UI 配合完成。真实服务端联调待后端环境启动。
+- 提交：`74cd802 feat(站点): 完成关于联系与基础设置`。
 
 ## 2026-12-04 — 管理消息、评论审核、媒体库与完整站点配置
 
@@ -57,20 +59,31 @@
 - API：对应冻结契约 `/api/admin/messages`、`/api/admin/comments`、`/api/admin/media`、`/api/admin/site-settings`，所有写请求遵循 CSRF token 流程。
 - 测试：`npm run type-check`、`npm run build`、`npm run test:unit` 通过（4 个测试文件、17 项测试）。单测覆盖消息筛选/备注/状态、评论审核、媒体分页删除和 CSRF；Playwright mock 检查消息列表与状态操作、评论审核列表、媒体卡片、完整站点设置表单，console 0 error/0 warning。
 - 风险/下一步：媒体删除引用冲突等边界由后端 API 返回，前端显示服务端错误；真实数据库、媒体存储与会话联调待完整 Docker 环境启动。
+- 提交：`cb31fec feat(后台): 完成互动审核和媒体管理`。
 
 ## 2026-12-04 — 管理仪表盘
 
 - 变更：`/admin` 提供文章、草稿、待审核评论和新消息统计及常用操作入口；侧边栏新增概览入口，统计卡片可跳转到相应管理页面。
 - API：通过冻结的 `/api/admin/dashboard` 获取服务端聚合计数；评论和消息页面从仪表盘入口读取 query 筛选。
 - 测试：`npm run type-check`、`npm run build`、`npm run test:unit` 通过（4 个测试文件、18 项测试）。Playwright mock 显示四项指标和导航入口，console 0 error/0 warning。
+- 提交：`10cad9b feat(后台): 增加运营数据仪表盘`。
 
 ## 2026-12-04 — 前台配置内容渲染
 
 - 变更：首页读取并显示后台设置的角色图片/对话、图库图片/说明和精选文章；公共页脚展示后台配置链接及站点名称。管理端相关筛选 query 可从仪表盘快捷入口直达。
 - 测试：`npm run type-check`、`npm run build`、`npm run test:unit` 通过（4 个测试文件、18 项测试）。Playwright 以 mock 站点配置检查首页角色、图库、CTA、精选文章和页脚链接均正常渲染，console 0 error/0 warning。
+- 提交：`5b834e3 feat(前台): 展示后台配置的站点内容`。
 
 ## 2026-12-04 — Compose 实际服务冒烟与 404 路由
 
 - 变更：为不存在的路径增加正式 404 页面，未知后台路径回到受保护的仪表盘入口。
 - 实际环境：Compose MySQL、Redis、Spring Boot 和 Nginx 均 healthy；Nginx `/`、`/blog`、`/about`、`/contact`、`/admin/login` 路由可访问，公共 API 返回成功。未登录访问 `/admin`、`/admin/settings` 会按守卫转到登录页。
 - 限制：空数据库无文章，访问不存在文章 slug 返回契约 404；Compose 未配置初始管理员，所以真实后台写操作无法验证。浏览器 mock 已覆盖管理员主要页面和写流程。
+- 提交：`3f7b5f4 fix(前台): 完善未知路径的404页面`；`e883c0f refactor(前端): 移除废弃占位页面`。
+
+## 2026-12-04 — 当前版本统一验收记录
+
+- 最新源码提交：`e883c0fe5a5ffec2166c8875a21e4a4352affb40`；验证后工作区保持干净。
+- 自动检查：`npm run type-check`、`npm run build` 和 `npm run test:unit` 全部通过；4 个测试文件共 18 项测试通过。
+- Playwright mock：验证首页配置渲染、文章列表/详情、管理员登录、文章草稿与发布、封面上传、站点设置、消息收件箱及状态处理、评论审核、媒体库和仪表盘；各流程检查 console 无错误（不存在的文章 slug 除外）。
+- Compose/Nginx 实测：前台 `/`、`/blog`、`/about`、`/contact`、`/admin/login` 及未知路径 404 均正常呈现；匿名访问 `/admin` 和 `/admin/settings` 重定向到登录。`/api/site`、`/api/categories`、`/api/posts` 返回 200，匿名 `/api/admin/dashboard` 返回预期 401。文章库为空，未知 slug 返回预期 404；环境未提供初始管理员凭据，因此后台写操作仅由 mock 验证。
