@@ -63,6 +63,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .home-gallery-item img, .gallery-image-placeholder { display: grid; width: 100%; aspect-ratio: 4 / 3; place-items: center; object-fit: cover; background: linear-gradient(135deg, #252130, #0b0a0f); color: #aaa0d1; font-size: 3rem; }
 .home-gallery-item h3 { margin: .7rem 0 .35rem; font-size: .95rem; }
 .home-gallery-item p { margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.6; }
+.not-found-page { display: grid; min-height: 70vh; align-items: center; }
+.not-found-card { max-width: 48rem; padding: clamp(1.5rem, 5vw, 3.5rem) 0; }
+.not-found-card h1 { margin: 0; font-size: clamp(2.2rem, 6vw, 4.8rem); letter-spacing: -.05em; }
+.not-found-card > p:not(.eyebrow) { margin: 1rem 0 1.7rem; color: var(--muted); line-height: 1.8; }
 .site-footer { display: flex; justify-content: space-between; gap: 1rem; padding: 1.5rem 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
 .placeholder-page { display: grid; grid-template-rows: auto 1fr; }
 .placeholder-card { align-self: center; max-width: 42rem; margin: 4rem auto; padding: clamp(1.5rem, 5vw, 3rem); border: 1px solid var(--line); background: var(--surface); }

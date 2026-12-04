@@ -68,3 +68,9 @@
 
 - 变更：首页读取并显示后台设置的角色图片/对话、图库图片/说明和精选文章；公共页脚展示后台配置链接及站点名称。管理端相关筛选 query 可从仪表盘快捷入口直达。
 - 测试：`npm run type-check`、`npm run build`、`npm run test:unit` 通过（4 个测试文件、18 项测试）。Playwright 以 mock 站点配置检查首页角色、图库、CTA、精选文章和页脚链接均正常渲染，console 0 error/0 warning。
+
+## 2026-12-04 — Compose 实际服务冒烟与 404 路由
+
+- 变更：为不存在的路径增加正式 404 页面，未知后台路径回到受保护的仪表盘入口。
+- 实际环境：Compose MySQL、Redis、Spring Boot 和 Nginx 均 healthy；Nginx `/`、`/blog`、`/about`、`/contact`、`/admin/login` 路由可访问，公共 API 返回成功。未登录访问 `/admin`、`/admin/settings` 会按守卫转到登录页。
+- 限制：空数据库无文章，访问不存在文章 slug 返回契约 404；Compose 未配置初始管理员，所以真实后台写操作无法验证。浏览器 mock 已覆盖管理员主要页面和写流程。
