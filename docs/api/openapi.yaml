@@ -187,6 +187,27 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '429':
           $ref: '#/components/responses/RateLimited'
+  /api/admin/auth/csrf:
+    get:
+      tags: [AdminAuth]
+      summary: 初始化 CSRF 防护令牌
+      operationId: getCsrfToken
+      description: >-
+        在登录及其他 cookie 会话写操作前调用。服务端同时设置 XSRF-TOKEN Cookie，
+        并在响应体返回 token；客户端对 POST、PUT、PATCH、DELETE 请求发送 X-XSRF-TOKEN 请求头。
+      responses:
+        '200':
+          description: CSRF token 已生成并建立同源 token Cookie
+          headers:
+            Set-Cookie:
+              schema: { type: string }
+              description: XSRF-TOKEN Cookie；客户端可读取该 token 并回传至请求头。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelopeCsrfToken'
+        '500':
+          $ref: '#/components/responses/ServerError'
   /api/admin/auth/logout:
     post:
       tags: [AdminAuth]
@@ -620,6 +641,7 @@ paths:
           application/json:
             schema:
               type: object
+              minProperties: 1
               properties:
                 status: { type: string, enum: [new, in_progress, resolved, spam] }
                 adminNote: { type: [string, 'null'], maxLength: 2000 }
@@ -929,6 +951,12 @@ components:
       properties:
         username: { type: string, minLength: 1, maxLength: 100 }
         password: { type: string, minLength: 1, maxLength: 200, format: password }
+    CsrfToken:
+      type: object
+      required: [headerName, token]
+      properties:
+        headerName: { type: string, const: X-XSRF-TOKEN }
+        token: { type: string, minLength: 1 }
     Submission:
       type: object
       required: [id, status, message]
@@ -1052,6 +1080,12 @@ components:
         - type: object
           properties:
             data: { $ref: '#/components/schemas/AdminUser' }
+    ApiEnvelopeCsrfToken:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/CsrfToken' }
     ApiEnvelopeDashboard:
       allOf:
         - $ref: '#/components/schemas/ApiEnvelope'
