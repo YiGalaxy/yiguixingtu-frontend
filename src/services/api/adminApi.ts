@@ -1,0 +1,54 @@
+import { apiRequest, clearCsrfToken } from './client'
+import type { AdminPost, AdminPostSummary, AdminUser, Category, MediaAsset, PageData, PostWrite, Tag } from './publicApi'
+
+export function loginAdmin(username: string, password: string): Promise<AdminUser> {
+  return apiRequest<AdminUser>('/api/admin/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) })
+}
+
+export async function logoutAdmin(): Promise<void> {
+  await apiRequest<void>('/api/admin/auth/logout', { method: 'POST' })
+  clearCsrfToken()
+}
+
+export function getCurrentAdmin(): Promise<AdminUser> {
+  return apiRequest<AdminUser>('/api/admin/auth/me')
+}
+
+export function getAdminPosts(filters: { page: number; size: number; status?: string; q?: string; categoryId?: number }): Promise<PageData<AdminPostSummary>> {
+  const query = new URLSearchParams({ page: String(filters.page), size: String(filters.size) })
+  if (filters.status) query.set('status', filters.status)
+  if (filters.q) query.set('q', filters.q)
+  if (filters.categoryId) query.set('categoryId', String(filters.categoryId))
+  return apiRequest<PageData<AdminPostSummary>>(`/api/admin/posts?${query}`)
+}
+
+export function getAdminPost(postId: number): Promise<AdminPost> {
+  return apiRequest<AdminPost>(`/api/admin/posts/${postId}`)
+}
+
+export function createAdminPost(data: PostWrite): Promise<AdminPost> {
+  return apiRequest<AdminPost>('/api/admin/posts', { method: 'POST', body: JSON.stringify(data) })
+}
+
+export function updateAdminPost(postId: number, data: PostWrite): Promise<AdminPost> {
+  return apiRequest<AdminPost>(`/api/admin/posts/${postId}`, { method: 'PUT', body: JSON.stringify(data) })
+}
+
+export function updateAdminPostStatus(postId: number, status: PostWrite['status'], publishedAt?: string): Promise<AdminPost> {
+  return apiRequest<AdminPost>(`/api/admin/posts/${postId}/status`, { method: 'PATCH', body: JSON.stringify({ status, publishedAt }) })
+}
+
+export function getAdminCategories(): Promise<Category[]> {
+  return apiRequest<Category[]>('/api/admin/categories')
+}
+
+export function getAdminTags(): Promise<Tag[]> {
+  return apiRequest<Tag[]>('/api/admin/tags')
+}
+
+export function uploadAdminMedia(file: File, alt = ''): Promise<MediaAsset> {
+  const form = new FormData()
+  form.set('file', file)
+  if (alt) form.set('alt', alt)
+  return apiRequest<MediaAsset>('/api/admin/media', { method: 'POST', body: form })
+}

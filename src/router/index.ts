@@ -6,8 +6,12 @@ const routes = [
   { path: '/blog/:slug', name: 'article', component: () => import('@/pages/public/ArticleDetailView.vue'), meta: { title: '文章详情' } },
   { path: '/about', name: 'about', component: () => import('@/pages/PlaceholderView.vue'), meta: { title: '关于我' } },
   { path: '/contact', name: 'contact', component: () => import('@/pages/PlaceholderView.vue'), meta: { title: '留言' } },
-  { path: '/admin/login', name: 'admin-login', component: () => import('@/pages/PlaceholderView.vue'), meta: { title: '管理员登录' } },
-  { path: '/admin/:pathMatch(.*)*', name: 'admin-placeholder', component: () => import('@/pages/PlaceholderView.vue'), meta: { title: '管理后台' } },
+  { path: '/admin/login', name: 'admin-login', component: () => import('@/pages/admin/AdminLoginView.vue'), meta: { title: '管理员登录' } },
+  { path: '/admin', redirect: '/admin/posts' },
+  { path: '/admin/posts', name: 'admin-posts', component: () => import('@/pages/admin/AdminPostsView.vue'), meta: { title: '文章管理', requiresAdmin: true } },
+  { path: '/admin/posts/new', name: 'admin-post-create', component: () => import('@/pages/admin/AdminPostEditorView.vue'), meta: { title: '新建文章', requiresAdmin: true } },
+  { path: '/admin/posts/:id/edit', name: 'admin-post-edit', component: () => import('@/pages/admin/AdminPostEditorView.vue'), meta: { title: '编辑文章', requiresAdmin: true } },
+  { path: '/admin/:pathMatch(.*)*', name: 'admin-placeholder', component: () => import('@/pages/PlaceholderView.vue'), meta: { title: '管理后台', requiresAdmin: true } },
   { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/pages/PlaceholderView.vue'), meta: { title: '页面未找到' } },
 ]
 
@@ -15,6 +19,17 @@ const router = createRouter({ history: createWebHistory(), routes, scrollBehavio
 
 router.afterEach((to) => {
   document.title = to.name === 'home' ? '亿轨星途' : `${String(to.meta.title || '亿轨星途')}｜亿轨星途`
+})
+
+router.beforeEach(async (to) => {
+  if (!to.meta.requiresAdmin) return true
+  try {
+    const { getCurrentAdmin } = await import('@/services/api/adminApi')
+    await getCurrentAdmin()
+    return true
+  } catch {
+    return { name: 'admin-login', query: { redirect: to.fullPath } }
+  }
 })
 
 export default router

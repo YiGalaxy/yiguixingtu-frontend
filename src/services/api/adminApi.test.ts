@@ -1,0 +1,86 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { clearCsrfToken } from './client'
+import { createAdminPost, loginAdmin, updateAdminPostStatus, uploadAdminMedia } from './adminApi'
+
+afterEach(() => {
+  clearCsrfToken()
+  vi.unstubAllGlobals()
+})
+
+describe('admin API services', () => {
+  it('initializes CSRF and sends the token with authenticated write requests', async () => {
+    const calls: Array<{ input: RequestInfo | URL; init?: RequestInit }> = []
+    const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+      calls.push({ input, init })
+      if (String(input).includes('/csrf')) {
+        return new Response(JSON.stringify({ code: 'OK', message: '成功', traceId: 'csrf', data: { headerName: 'X-XSRF-TOKEN', token: 'csrf-test' } }), { status: 200 })
+      }
+      return new Response(JSON.stringify({ code: 'OK', message: '成功', traceId: 'create', data: { id: 41, slug: 'sample', title: '测试', excerpt: '', category: '', tags: [], coverUrl: '', publishedAt: '2026-12-04T00:00:00Z', readMinutes: 1, authorName: '管理员', bodyMarkdown: '正文', status: 'draft', visibility: 'public', updatedAt: '2026-12-04T00:00:00Z' } }), { status: 201 })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const post = await createAdminPost({ title: '测试', bodyMarkdown: '正文', status: 'draft', visibility: 'public' })
+
+    expect(post.id).toBe(41)
+    expect(calls).toHaveLength(2)
+    expect(String(calls[0].input)).toContain('/api/admin/auth/csrf')
+    expect(new Headers(calls[1].init?.headers).get('X-XSRF-TOKEN')).toBe('csrf-test')
+    expect(JSON.parse(String(calls[1].init?.body))).toMatchObject({ title: '测试', bodyMarkdown: '正文', status: 'draft' })
+  })
+
+  it('posts credentials to the contract login endpoint', async () => {
+    const fetchMock = vi.fn<typeof fetch>(async (input) => new Response(JSON.stringify(String(input).endsWith('/csrf')
+      ? { code: 'OK', message: '成功', traceId: 'csrf', data: { headerName: 'X-XSRF-TOKEN', token: 'csrf-test' } }
+      : { code: 'OK', message: '成功', traceId: 'login', data: { id: 2, username: 'editor', displayName: '管理员', role: 'ADMIN' } }), { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    const admin = await loginAdmin('editor', 'secret')
+
+    expect(admin.username).toBe('editor')
+    expect(String(fetchMock.mock.calls[1][0])).toBe('/api/admin/auth/login')
+    expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body))).toEqual({ username: 'editor', password: 'secret' })
+  })
+
+  it('publishes an existing draft through the status endpoint with CSRF', async () => {
+    const requests: Array<{ url: string; init?: RequestInit }> = []
+    const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+      const url = String(input)
+      requests.push({ url, init })
+      const data = url.endsWith('/csrf')
+        ? { headerName: 'X-XSRF-TOKEN', token: 'csrf-publish' }
+        : { id: 5, slug: 'story', title: '故事', excerpt: '', category: '', tags: [], coverUrl: '', publishedAt: '2026-12-04T00:00:00Z', readMinutes: 1, authorName: '管理员', bodyMarkdown: '正文', status: 'published', visibility: 'public', updatedAt: '2026-12-04T00:00:00Z' }
+      return new Response(JSON.stringify({ code: 'OK', message: '成功', traceId: 'publish', data }), { status: 200 })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const post = await updateAdminPostStatus(5, 'published', '2026-12-04T00:00:00.000Z')
+
+    expect(post.status).toBe('published')
+    expect(requests[1].url).toBe('/api/admin/posts/5/status')
+    expect(new Headers(requests[1].init?.headers).get('X-XSRF-TOKEN')).toBe('csrf-publish')
+    expect(JSON.parse(String(requests[1].init?.body))).toEqual({ status: 'published', publishedAt: '2026-12-04T00:00:00.000Z' })
+  })
+
+  it('uploads a cover as multipart form data after initializing CSRF', async () => {
+    const requests: Array<{ url: string; init?: RequestInit }> = []
+    const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+      requests.push({ url: String(input), init })
+      const data = String(input).endsWith('/csrf')
+        ? { headerName: 'X-XSRF-TOKEN', token: 'csrf-media' }
+        : { id: 99, url: '/media/99/cover.webp', alt: '封面图', originalName: 'cover.png', mimeType: 'image/png', sizeBytes: 128 }
+      return new Response(JSON.stringify({ code: 'OK', message: '成功', traceId: 'media', data }), { status: 200 })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const file = new File(['image-bytes'], 'cover.png', { type: 'image/png' })
+
+    const media = await uploadAdminMedia(file, '封面图')
+
+    expect(media.id).toBe(99)
+    expect(requests.map((request) => request.url)).toEqual(['/api/admin/auth/csrf', '/api/admin/media'])
+    expect(new Headers(requests[1].init?.headers).get('X-XSRF-TOKEN')).toBe('csrf-media')
+    expect(requests[1].init?.body).toBeInstanceOf(FormData)
+    expect((requests[1].init?.body as FormData).get('file')).toBe(file)
+    expect((requests[1].init?.body as FormData).get('alt')).toBe('封面图')
+    expect(new Headers(requests[1].init?.headers).has('Content-Type')).toBe(false)
+  })
+})

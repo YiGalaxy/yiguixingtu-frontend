@@ -33,3 +33,12 @@
 - 测试：`npm run type-check`、`npm run build`、`npm run test:unit` 通过（3 个测试文件、8 项测试，含脚本和危险属性清理）。Playwright API mock 验证文章标题/元信息/Markdown/评论显示，危险 `<script>` 和 `onerror` 属性未出现在 DOM；模拟评论提交后显示“评论已提交，审核通过后将显示”。无后端时首次 CSRF bootstrap 返回 502；mock CSRF 后提交流程通过。
 - 提交：`60dc944 feat(文章): 完成安全详情页和评论提交`。
 - 风险/下一步：后端实际会话 cookie/CSRF 行为需要服务端联调；首页和文章页图片未审批或批准媒体 ID 前不静态迁入。
+
+## 2026-12-04 — 管理员登录与文章管理
+
+- 变更：新增管理员登录、登录态路由守卫、后台布局、文章列表/筛选/分页，以及文章创建和编辑表单；编辑器支持 Markdown 安全预览、草稿保存、发布、分类/标签关联和封面图上传。
+- API：管理端写请求先获取 CSRF token 并携带 `X-XSRF-TOKEN`；封面以 `multipart/form-data` 上传，编辑文章保存 `coverMediaId`、`categoryId` 和 `tagIds`。
+- 测试：`npm run type-check`、`npm run build`、`npm run test:unit` 通过（4 个测试文件、12 项测试）。API 单测覆盖登录、文章新建、发布与 multipart 封面上传；Playwright mock 检查文章列表、登录成功/失败、草稿保存后进入编辑路由、发布提示和封面上传结果。
+- 浏览器限制：封面上传 mock 成功后返回 `/media/99/cover.webp`，预览请求因没有 mock 该媒体路径产生 404；页面已显示封面和成功状态。后端媒体 API 已实现，待实际服务联调验证真实响应和图片访问。
+- 提交：本切片验证通过后提交。
+- 风险/下一步：真实会话、CSRF 与文章/媒体 API 联调需后端服务运行；继续实现联系表单、关于页及可管理的站点设置。

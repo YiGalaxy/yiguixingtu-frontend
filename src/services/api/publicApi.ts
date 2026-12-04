@@ -49,6 +49,66 @@ export interface SubmissionResult {
   message: string
 }
 
+export interface AdminUser {
+  id: number
+  username: string
+  displayName: string
+  role: 'ADMIN'
+}
+
+export interface AdminPostSummary extends PublicPost {
+  id: number
+  status: 'draft' | 'published' | 'archived'
+  visibility: 'public' | 'private'
+  updatedAt: string
+}
+
+export interface AdminPost extends PostDetail {
+  id: number
+  status: 'draft' | 'published' | 'archived'
+  visibility: 'public' | 'private'
+  featuredOrder?: number | null
+  categoryId?: number | null
+  tagIds?: number[]
+  coverMediaId?: number | null
+  updatedAt: string
+}
+
+export interface PostWrite {
+  title: string
+  slug?: string
+  excerpt?: string
+  bodyMarkdown: string
+  quote?: string
+  coverMediaId?: number | null
+  categoryId?: number | null
+  tagIds?: number[]
+  status: 'draft' | 'published' | 'archived'
+  visibility: 'public' | 'private'
+  publishedAt?: string | null
+  featuredOrder?: number | null
+  seoTitle?: string
+  seoDescription?: string
+}
+
+export interface Tag {
+  id: number
+  name: string
+  slug: string
+}
+
+export interface MediaAsset {
+  id: number
+  url: string
+  fileName: string
+  mimeType: string
+  sizeBytes: number
+  width?: number | null
+  height?: number | null
+  alt: string
+  createdAt: string
+}
+
 export interface PageData<T> {
   items: T[]
   page: number
