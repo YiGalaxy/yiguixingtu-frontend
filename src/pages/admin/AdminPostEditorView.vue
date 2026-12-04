@@ -3,7 +3,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AdminLayout from '@/layouts/AdminLayout.vue'
-import MarkdownContent from '@/components/MarkdownContent.vue'
+import MarkdownEditor from '@/components/MarkdownEditor.vue'
 import { createAdminPost, getAdminCategories, getAdminPost, getAdminTags, updateAdminPost, updateAdminPostStatus, uploadAdminMedia } from '@/services/api/adminApi'
 import type { PostWrite } from '@/services/api/publicApi'
 
@@ -28,6 +28,7 @@ const feedbackError = ref(false)
 const saveMutation = useMutation({
   mutationFn: () => {
     const payload: PostWrite = { ...form, slug: slug.value.trim() || undefined, quote: quote.value.trim() || undefined, seoTitle: seoTitle.value.trim() || undefined, seoDescription: seoDescription.value.trim() || undefined, coverMediaId: coverMediaId.value, categoryId: selectedCategory.value, tagIds: [...(form.tagIds || [])] }
+    if (bodyUploading.value || uploadMutation.isPending.value) throw new Error('请等待图片上传完成后保存。')
     return isEdit.value ? updateAdminPost(postId.value, payload) : createAdminPost(payload)
   },
   onSuccess: async (post) => {
@@ -55,9 +56,7 @@ const uploadMutation = useMutation({
   onSuccess: (media) => { coverMediaId.value = media.id; coverUrl.value = media.url; feedbackError.value = false; feedback.value = '封面已上传。' },
   onError: (error) => { feedbackError.value = true; feedback.value = error instanceof Error ? error.message : '上传失败，请稍后重试。' },
 })
-const previewOpen = ref(false)
-const wordCount = computed(() => Array.from(form.bodyMarkdown.replace(/\s/g, '')).length)
-const estimatedReadMinutes = computed(() => Math.max(1, Math.ceil(wordCount.value / 400)))
+const bodyUploading = ref(false)
 
 watch(() => postQuery.data.value, (post) => {
   if (!post) return
@@ -110,13 +109,12 @@ function toggleTag(id: number, checked: boolean): void {
   form.tagIds = [...ids]
 }
 
-function togglePreview(): void { previewOpen.value = !previewOpen.value }
 </script>
 
 <template>
   <AdminLayout>
     <section class="admin-page-heading editor-page-heading">
-      <div><p class="eyebrow">{{ isEdit ? 'EDIT STORY' : 'NEW STORY' }}</p><h1>{{ isEdit ? '编辑文章' : '写一篇新文章' }}</h1><p>草稿和发布状态由服务器保存。</p></div>
+      <div><p class="eyebrow">{{ isEdit ? 'EDIT STORY' : 'NEW STORY' }}</p><h1>{{ isEdit ? '编辑文章' : '写一篇新文章' }}</h1><p>支持 Markdown 双栏预览、拖拽图片和快捷键写作。</p></div>
       <div class="heading-actions"><RouterLink class="admin-secondary-button" to="/admin/posts">返回列表</RouterLink><button class="admin-secondary-button" type="button" :disabled="saveMutation.isPending.value" @click="saveDraft()">保存草稿</button><button class="admin-primary-button" type="button" :disabled="publishMutation.isPending.value" @click="publishPost()">{{ publishMutation.isPending.value ? '发布中…' : '发布文章' }}</button></div>
     </section>
     <p v-if="isEdit && postQuery.isPending.value" class="admin-state" role="status">正在载入文章…</p>
@@ -130,11 +128,7 @@ function togglePreview(): void { previewOpen.value = !previewOpen.value }
           <input id="post-slug" v-model="slug" class="editor-slug-input" placeholder="URL slug（可留空，自动生成）" maxlength="180" />
         </section>
         <section class="admin-panel editor-body-panel">
-          <header class="editor-section-heading"><div><p class="eyebrow">ARTICLE BODY</p><h2>正文内容</h2></div><button class="admin-secondary-button" type="button" @click="togglePreview()">{{ previewOpen ? '返回编辑' : '预览 Markdown' }}</button></header>
-          <label class="sr-only" for="post-body">Markdown 正文</label>
-          <textarea v-if="!previewOpen" id="post-body" v-model="form.bodyMarkdown" class="markdown-source" placeholder="写下文章正文，支持 Markdown 格式。&#10;&#10;## 标题&#10;&#10;使用工具栏以外的 Markdown 语法也可以预览。" required />
-          <div v-else class="markdown-preview"><MarkdownContent :markdown="form.bodyMarkdown" /></div>
-          <footer class="editor-stats"><span>{{ wordCount.toLocaleString('zh-CN') }} 字</span><span>约 {{ estimatedReadMinutes }} 分钟阅读</span></footer>
+          <MarkdownEditor v-model="form.bodyMarkdown" @save="saveDraft()" @busy="bodyUploading = $event" />
         </section>
         <section class="admin-panel editor-extra-panel">
           <label>文章摘要<textarea v-model="form.excerpt" rows="3" maxlength="600" placeholder="用几句话介绍文章，帮助读者快速了解内容。" /></label>
@@ -161,7 +155,7 @@ function togglePreview(): void { previewOpen.value = !previewOpen.value }
           <div class="cover-preview"><img v-if="coverUrl" :src="coverUrl" :alt="form.title ? `${form.title} 封面` : '文章封面'" /><div v-else class="cover-empty" aria-hidden="true"><span>封面预览</span></div></div>
           <label class="upload-control">{{ uploadMutation.isPending.value ? '正在上传…' : '选择并上传封面' }}<input type="file" accept="image/jpeg,image/png,image/webp" :disabled="uploadMutation.isPending.value" @change="onFileChange" /></label>
           <button v-if="coverUrl" class="link-button" type="button" @click="coverUrl = ''; coverMediaId = null">移除封面</button>
-          <p class="muted-copy">选择媒体库中的图片后，文章会保存媒体 ID。</p>
+          <p class="muted-copy">支持上传 PNG、JPEG、WebP 图片，保存时与文章关联。</p>
         </section>
         <p v-if="feedback" class="form-message" :class="{ 'form-message-error': feedbackError }" role="status" aria-live="polite">{{ feedback }}</p>
       </aside>
