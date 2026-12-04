@@ -83,10 +83,10 @@
 
 ## 2026-12-04 — 当前版本统一验收记录
 
-- 最新源码提交：`e883c0fe5a5ffec2166c8875a21e4a4352affb40`；验证后工作区保持干净。
-- 自动检查：`npm run type-check`、`npm run build` 和 `npm run test:unit` 全部通过；4 个测试文件共 18 项测试通过。
-- Playwright mock：验证首页配置渲染、文章列表/详情、管理员登录、文章草稿与发布、封面上传、站点设置、消息收件箱及状态处理、评论审核、媒体库和仪表盘；各流程检查 console 无错误（不存在的文章 slug 除外）。
-- Compose/Nginx 实测：前台 `/`、`/blog`、`/about`、`/contact`、`/admin/login` 及未知路径 404 均正常呈现；匿名访问后台页按守卫重定向登录。公共 API 正常返回。后续本机配置了测试管理员后，同源 API 实际验证文章 CRUD 及分类/标签带描述、排序、enabled 的创建/更新/删除；新环境部署仍需通过一次性 bootstrap 初始化管理员。浏览器 mock 另覆盖后台主要页面及 UI 错误/重试状态。
+- 最新功能提交：`8bd82f6661cac25225b612318484dbfedec9aa1f feat(后台): 管理文章分类与标签`；随后以文档提交补录 SHA 并保持工作区干净。
+- 自动检查：最新代码 `npm run type-check`、`npm run build` 和 `npm run test:unit` 全部通过；4 个测试文件共 21 项测试通过。
+- Playwright mock：验证首页配置渲染、文章列表/详情、管理员登录、文章草稿与发布、封面上传、站点设置、消息收件箱及状态处理、评论审核、媒体库、仪表盘和分类/标签管理。分类关联删除冲突和标签读取/保存重试均显示可理解反馈；标签停用请求包含 `enabled:false`。390px taxonomy 页面 `scrollWidth=390`，正常流程 console 0 error/0 warning。
+- Compose/Nginx 实测：前台 `/`、`/blog`、`/about`、`/contact`、`/admin/login` 和 404 路由正常；匿名访问 `/admin/taxonomy` 按守卫跳转到登录。配置本机测试管理员后，同源 API 实际验证文章 CRUD 及分类/标签带描述、排序、enabled 的创建/更新/删除，标签排序及公开禁用标签过滤由后端测试覆盖；新环境部署仍须通过一次性 bootstrap 初始化管理员。
 
 ## 2026-12-04 — 分类与标签管理
 
@@ -95,4 +95,4 @@
 - 测试：`npm run type-check`、`npm run build`、`npm run test:unit` 通过（4 个测试文件、21 项测试）。API 单测覆盖分类与标签字段 POST/PUT、DELETE、CSRF header、enabled=false 和分类关联删除 409 错误解析。Playwright mock 验证列表显示、分类/标签保存、删除确认及关联冲突提示、读取失败重试、标签保存失败重试；390px 视口 `scrollWidth=390`，正常流程 console 0 error/0 warning。
 - 实际路由：Compose/Nginx 使用最新 dist 打开 `/admin/taxonomy`，未登录时转至 `/admin/login?redirect=/admin/taxonomy`；守卫请求 401 是预期行为。
 - 接口契约：`6ce2d3a docs(api): 补充标签管理字段契约`；前后端 `docs/api/openapi.yaml` SHA256 一致：`688005844E275FA7C9C8BD570CE6B853708799E2F15CB36D014F06F796369E03`。
-- 提交：本功能验证完成后提交。
+- 提交：`8bd82f6661cac25225b612318484dbfedec9aa1f feat(后台): 管理文章分类与标签`。
