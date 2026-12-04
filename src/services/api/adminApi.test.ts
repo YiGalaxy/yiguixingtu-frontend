@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { clearCsrfToken } from './client'
-import { createAdminPost, deleteAdminMedia, getAdminComments, getAdminDashboard, getAdminMedia, getAdminMessages, getAdminSiteSettings, loginAdmin, moderateAdminComment, updateAdminMessage, updateAdminPostStatus, updateAdminSiteSettings, uploadAdminMedia } from './adminApi'
+import { createAdminCategory, createAdminPost, createAdminTag, deleteAdminCategory, deleteAdminMedia, deleteAdminTag, getAdminComments, getAdminDashboard, getAdminMedia, getAdminMessages, getAdminSiteSettings, loginAdmin, moderateAdminComment, updateAdminCategory, updateAdminMessage, updateAdminPostStatus, updateAdminSiteSettings, updateAdminTag, uploadAdminMedia } from './adminApi'
 
 afterEach(() => {
   clearCsrfToken()
@@ -176,5 +176,62 @@ describe('admin API services', () => {
 
     expect(await getAdminDashboard()).toEqual({ publishedPosts: 18, drafts: 3, pendingComments: 2, newMessages: 4 })
     expect(fetchMock.mock.calls[0][0]).toBe('/api/admin/dashboard')
+  })
+
+  it('creates and updates categories with their descriptive and ordering fields', async () => {
+    const calls: Array<{ url: string; init?: RequestInit }> = []
+    const category = { id: 7, name: '城市漫游', slug: 'city-walk', description: '城市记录', sortOrder: 3, enabled: true }
+    const write = { name: category.name, slug: category.slug, description: category.description, sortOrder: category.sortOrder, enabled: category.enabled }
+    const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+      calls.push({ url: String(input), init })
+      const data = String(input).endsWith('/csrf') ? { headerName: 'X-XSRF-TOKEN', token: 'csrf-category' } : category
+      return new Response(JSON.stringify({ code: 'OK', message: '成功', traceId: 'category', data }), { status: String(input).endsWith('/categories') && init?.method === 'POST' ? 201 : 200 })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    await createAdminCategory(write)
+    await updateAdminCategory(7, write)
+
+    expect(calls.map((call) => call.url)).toEqual(['/api/admin/auth/csrf', '/api/admin/categories', '/api/admin/categories/7'])
+    expect(calls[1].init?.method).toBe('POST')
+    expect(calls[2].init?.method).toBe('PUT')
+    expect(new Headers(calls[2].init?.headers).get('X-XSRF-TOKEN')).toBe('csrf-category')
+    expect(JSON.parse(String(calls[2].init?.body))).toEqual({ name: '城市漫游', slug: 'city-walk', description: '城市记录', sortOrder: 3, enabled: true })
+  })
+
+  it('creates, updates, and deletes tags using the supported name and slug fields', async () => {
+    const calls: Array<{ url: string; init?: RequestInit }> = []
+    const tag = { id: 4, name: '慢行', slug: 'slow-walk', description: '城市慢行记录', sortOrder: 5, enabled: true }
+    const createPayload = { name: tag.name, slug: tag.slug, description: tag.description, sortOrder: tag.sortOrder, enabled: true }
+    const updatePayload = { ...createPayload, enabled: false }
+    const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+      calls.push({ url: String(input), init })
+      const data = String(input).endsWith('/csrf') ? { headerName: 'X-XSRF-TOKEN', token: 'csrf-tag' } : String(input).includes('/tags/') ? null : tag
+      return new Response(JSON.stringify({ code: 'OK', message: '成功', traceId: 'tag', data }), { status: String(input).endsWith('/tags') && init?.method === 'POST' ? 201 : 200 })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    await createAdminTag(createPayload)
+    await updateAdminTag(4, updatePayload)
+    await deleteAdminTag(4)
+
+    expect(calls.map((call) => call.url)).toEqual(['/api/admin/auth/csrf', '/api/admin/tags', '/api/admin/tags/4', '/api/admin/tags/4'])
+    expect(calls[1].init?.method).toBe('POST')
+    expect(calls[2].init?.method).toBe('PUT')
+    expect(calls[3].init?.method).toBe('DELETE')
+    expect(JSON.parse(String(calls[1].init?.body))).toEqual(createPayload)
+    expect(JSON.parse(String(calls[2].init?.body))).toEqual(updatePayload)
+  })
+
+  it('preserves the API conflict details when deleting an in-use category', async () => {
+    const fetchMock = vi.fn<typeof fetch>(async (input) => String(input).endsWith('/csrf')
+      ? new Response(JSON.stringify({ code: 'OK', message: '成功', traceId: 'csrf', data: { headerName: 'X-XSRF-TOKEN', token: 'csrf-delete-category' } }), { status: 200 })
+      : new Response(JSON.stringify({ code: 'CONFLICT', message: '该分类下仍有关联文章。', traceId: 'category-in-use' }), { status: 409 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(deleteAdminCategory(7)).rejects.toMatchObject({ status: 409, code: 'CONFLICT', message: '该分类下仍有关联文章。', traceId: 'category-in-use' })
+    expect(String(fetchMock.mock.calls[1][0])).toBe('/api/admin/categories/7')
+    expect(fetchMock.mock.calls[1][1]?.method).toBe('DELETE')
+    expect(new Headers(fetchMock.mock.calls[1][1]?.headers).get('X-XSRF-TOKEN')).toBe('csrf-delete-category')
   })
 })

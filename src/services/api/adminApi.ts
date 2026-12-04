@@ -1,5 +1,5 @@
 import { apiRequest, clearCsrfToken } from './client'
-import type { AdminComment, AdminDashboard, AdminMessage, AdminPost, AdminPostSummary, AdminUser, Category, MediaAsset, PageData, PostWrite, SiteConfig, Tag } from './publicApi'
+import type { AdminComment, AdminDashboard, AdminMessage, AdminPost, AdminPostSummary, AdminUser, Category, CategoryWrite, MediaAsset, PageData, PostWrite, SiteConfig, Tag, TagWrite } from './publicApi'
 
 export function loginAdmin(username: string, password: string): Promise<AdminUser> {
   return apiRequest<AdminUser>('/api/admin/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) })
@@ -48,6 +48,30 @@ export function getAdminCategories(): Promise<Category[]> {
 
 export function getAdminTags(): Promise<Tag[]> {
   return apiRequest<Tag[]>('/api/admin/tags')
+}
+
+export function createAdminCategory(data: CategoryWrite): Promise<Category> {
+  return apiRequest<Category>('/api/admin/categories', { method: 'POST', body: JSON.stringify(data) })
+}
+
+export function updateAdminCategory(id: number, data: CategoryWrite): Promise<Category> {
+  return apiRequest<Category>(`/api/admin/categories/${id}`, { method: 'PUT', body: JSON.stringify(data) })
+}
+
+export function deleteAdminCategory(id: number): Promise<void> {
+  return apiRequest<void>(`/api/admin/categories/${id}`, { method: 'DELETE' })
+}
+
+export function createAdminTag(data: TagWrite): Promise<Tag> {
+  return apiRequest<Tag>('/api/admin/tags', { method: 'POST', body: JSON.stringify(data) })
+}
+
+export function updateAdminTag(id: number, data: TagWrite): Promise<Tag> {
+  return apiRequest<Tag>(`/api/admin/tags/${id}`, { method: 'PUT', body: JSON.stringify(data) })
+}
+
+export function deleteAdminTag(id: number): Promise<void> {
+  return apiRequest<void>(`/api/admin/tags/${id}`, { method: 'DELETE' })
 }
 
 export function uploadAdminMedia(file: File, alt = ''): Promise<MediaAsset> {

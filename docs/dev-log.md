@@ -78,7 +78,7 @@
 
 - 变更：为不存在的路径增加正式 404 页面，未知后台路径回到受保护的仪表盘入口。
 - 实际环境：Compose MySQL、Redis、Spring Boot 和 Nginx 均 healthy；Nginx `/`、`/blog`、`/about`、`/contact`、`/admin/login` 路由可访问，公共 API 返回成功。未登录访问 `/admin`、`/admin/settings` 会按守卫转到登录页。
-- 限制：空数据库无文章，访问不存在文章 slug 返回契约 404；Compose 未配置初始管理员，所以真实后台写操作无法验证。浏览器 mock 已覆盖管理员主要页面和写流程。
+- 首轮检查时：Compose 尚未配置初始管理员，后台写操作当时仅通过 mock 验收；后续运行环境补齐本机测试管理员后已继续进行真实 API 联调，详见统一验收记录。
 - 提交：`3f7b5f4 fix(前台): 完善未知路径的404页面`；`e883c0f refactor(前端): 移除废弃占位页面`。
 
 ## 2026-12-04 — 当前版本统一验收记录
@@ -86,4 +86,13 @@
 - 最新源码提交：`e883c0fe5a5ffec2166c8875a21e4a4352affb40`；验证后工作区保持干净。
 - 自动检查：`npm run type-check`、`npm run build` 和 `npm run test:unit` 全部通过；4 个测试文件共 18 项测试通过。
 - Playwright mock：验证首页配置渲染、文章列表/详情、管理员登录、文章草稿与发布、封面上传、站点设置、消息收件箱及状态处理、评论审核、媒体库和仪表盘；各流程检查 console 无错误（不存在的文章 slug 除外）。
-- Compose/Nginx 实测：前台 `/`、`/blog`、`/about`、`/contact`、`/admin/login` 及未知路径 404 均正常呈现；匿名访问 `/admin` 和 `/admin/settings` 重定向到登录。`/api/site`、`/api/categories`、`/api/posts` 返回 200，匿名 `/api/admin/dashboard` 返回预期 401。文章库为空，未知 slug 返回预期 404；环境未提供初始管理员凭据，因此后台写操作仅由 mock 验证。
+- Compose/Nginx 实测：前台 `/`、`/blog`、`/about`、`/contact`、`/admin/login` 及未知路径 404 均正常呈现；匿名访问后台页按守卫重定向登录。公共 API 正常返回。后续本机配置了测试管理员后，同源 API 实际验证文章 CRUD 及分类/标签带描述、排序、enabled 的创建/更新/删除；新环境部署仍需通过一次性 bootstrap 初始化管理员。浏览器 mock 另覆盖后台主要页面及 UI 错误/重试状态。
+
+## 2026-12-04 — 分类与标签管理
+
+- 变更：新增后台“分类与标签”页面及导航入口，支持分类/标签查询、新建、编辑和删除；分类表单覆盖名称、slug、描述、排序和启用状态。删除前提示可能存在文章关联，服务端 409 冲突会显示 API 提供的原因并提示先解除关联。
+- 契约：使用 `/api/admin/categories` 与 `/api/admin/tags` CRUD 接口；标签现支持名称、slug、描述、排序和启用状态。标签条目清楚显示“已启用/已停用”，保存失败可重试；列表读取失败可重新请求。
+- 测试：`npm run type-check`、`npm run build`、`npm run test:unit` 通过（4 个测试文件、21 项测试）。API 单测覆盖分类与标签字段 POST/PUT、DELETE、CSRF header、enabled=false 和分类关联删除 409 错误解析。Playwright mock 验证列表显示、分类/标签保存、删除确认及关联冲突提示、读取失败重试、标签保存失败重试；390px 视口 `scrollWidth=390`，正常流程 console 0 error/0 warning。
+- 实际路由：Compose/Nginx 使用最新 dist 打开 `/admin/taxonomy`，未登录时转至 `/admin/login?redirect=/admin/taxonomy`；守卫请求 401 是预期行为。
+- 接口契约：`6ce2d3a docs(api): 补充标签管理字段契约`；前后端 `docs/api/openapi.yaml` SHA256 一致：`688005844E275FA7C9C8BD570CE6B853708799E2F15CB36D014F06F796369E03`。
+- 提交：本功能验证完成后提交。

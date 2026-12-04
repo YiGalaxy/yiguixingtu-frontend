@@ -120,6 +120,25 @@ export interface Tag {
   id: number
   name: string
   slug: string
+  description: string
+  sortOrder: number
+  enabled: boolean
+}
+
+export interface CategoryWrite {
+  name: string
+  slug: string
+  description?: string
+  sortOrder?: number
+  enabled?: boolean
+}
+
+export interface TagWrite {
+  name: string
+  slug: string
+  description?: string
+  sortOrder?: number
+  enabled?: boolean
 }
 
 export interface MediaAsset {
