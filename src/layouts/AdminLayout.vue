@@ -16,6 +16,9 @@ const logout = useMutation({ mutationFn: logoutAdmin, onSuccess: () => { queryCl
         <p class="nav-caption">内容管理</p>
         <RouterLink to="/admin/posts">文章管理</RouterLink>
         <RouterLink to="/admin/posts/new">新建文章</RouterLink>
+        <RouterLink to="/admin/comments">评论审核</RouterLink>
+        <RouterLink to="/admin/messages">联系消息</RouterLink>
+        <RouterLink to="/admin/media">媒体库</RouterLink>
         <p class="nav-caption">站点</p>
         <RouterLink to="/admin/settings">站点设置</RouterLink>
         <RouterLink to="/">查看前台 ↗</RouterLink>

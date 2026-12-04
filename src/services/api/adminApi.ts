@@ -1,5 +1,5 @@
 import { apiRequest, clearCsrfToken } from './client'
-import type { AdminPost, AdminPostSummary, AdminUser, Category, MediaAsset, PageData, PostWrite, SiteConfig, Tag } from './publicApi'
+import type { AdminComment, AdminMessage, AdminPost, AdminPostSummary, AdminUser, Category, MediaAsset, PageData, PostWrite, SiteConfig, Tag } from './publicApi'
 
 export function loginAdmin(username: string, password: string): Promise<AdminUser> {
   return apiRequest<AdminUser>('/api/admin/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) })
@@ -53,10 +53,41 @@ export function uploadAdminMedia(file: File, alt = ''): Promise<MediaAsset> {
   return apiRequest<MediaAsset>('/api/admin/media', { method: 'POST', body: form })
 }
 
+export function getAdminMedia(filters: { page: number; size: number; q?: string }): Promise<PageData<MediaAsset>> {
+  const query = new URLSearchParams({ page: String(filters.page), size: String(filters.size) })
+  if (filters.q) query.set('q', filters.q)
+  return apiRequest<PageData<MediaAsset>>(`/api/admin/media?${query}`)
+}
+
+export function deleteAdminMedia(mediaId: number): Promise<void> {
+  return apiRequest<void>(`/api/admin/media/${mediaId}`, { method: 'DELETE' })
+}
+
 export function getAdminSiteSettings(): Promise<SiteConfig> {
   return apiRequest<SiteConfig>('/api/admin/site-settings')
 }
 
 export function updateAdminSiteSettings(settings: SiteConfig): Promise<SiteConfig> {
   return apiRequest<SiteConfig>('/api/admin/site-settings', { method: 'PUT', body: JSON.stringify(settings) })
+}
+
+export function getAdminMessages(filters: { page: number; size: number; source?: AdminMessage['source']; status?: AdminMessage['status'] }): Promise<PageData<AdminMessage>> {
+  const query = new URLSearchParams({ page: String(filters.page), size: String(filters.size) })
+  if (filters.source) query.set('source', filters.source)
+  if (filters.status) query.set('status', filters.status)
+  return apiRequest<PageData<AdminMessage>>(`/api/admin/messages?${query}`)
+}
+
+export function updateAdminMessage(messageId: number, update: { status?: AdminMessage['status']; adminNote?: string | null }): Promise<AdminMessage> {
+  return apiRequest<AdminMessage>(`/api/admin/messages/${messageId}`, { method: 'PATCH', body: JSON.stringify(update) })
+}
+
+export function getAdminComments(filters: { page: number; size: number; status?: AdminComment['status'] }): Promise<PageData<AdminComment>> {
+  const query = new URLSearchParams({ page: String(filters.page), size: String(filters.size) })
+  if (filters.status) query.set('status', filters.status)
+  return apiRequest<PageData<AdminComment>>(`/api/admin/comments?${query}`)
+}
+
+export function moderateAdminComment(commentId: number, status: Exclude<AdminComment['status'], 'pending'>): Promise<void> {
+  return apiRequest<void>(`/api/admin/comments/${commentId}/status`, { method: 'PATCH', body: JSON.stringify({ status }) })
 }

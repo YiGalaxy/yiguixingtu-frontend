@@ -49,6 +49,24 @@ export interface SubmissionResult {
   message: string
 }
 
+export interface AdminMessage {
+  id: number
+  source: 'guestbook' | 'contact'
+  name: string
+  email?: string | null
+  subject: string
+  body: string
+  status: 'new' | 'in_progress' | 'resolved' | 'spam'
+  adminNote?: string | null
+  createdAt: string
+}
+
+export interface AdminComment extends PublicComment {
+  email?: string | null
+  postTitle: string
+  status: 'pending' | 'approved' | 'rejected' | 'spam'
+}
+
 export interface AdminUser {
   id: number
   username: string

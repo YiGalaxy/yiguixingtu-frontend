@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { clearCsrfToken } from './client'
-import { createAdminPost, getAdminSiteSettings, loginAdmin, updateAdminPostStatus, updateAdminSiteSettings, uploadAdminMedia } from './adminApi'
+import { createAdminPost, deleteAdminMedia, getAdminComments, getAdminMedia, getAdminMessages, getAdminSiteSettings, loginAdmin, moderateAdminComment, updateAdminMessage, updateAdminPostStatus, updateAdminSiteSettings, uploadAdminMedia } from './adminApi'
 
 afterEach(() => {
   clearCsrfToken()
@@ -101,5 +101,72 @@ describe('admin API services', () => {
     expect(calls[2].init?.method).toBe('PUT')
     expect(new Headers(calls[2].init?.headers).get('X-XSRF-TOKEN')).toBe('csrf-settings')
     expect(JSON.parse(String(calls[2].init?.body))).toEqual(settings)
+  })
+
+  it('filters inbox messages and updates status and private notes with CSRF', async () => {
+    const calls: Array<{ url: string; init?: RequestInit }> = []
+    const message = { id: 12, source: 'contact', name: '林', email: 'l@example.com', subject: '你好', body: '留言', status: 'resolved', adminNote: '已回复', createdAt: '2026-12-04T00:00:00Z' }
+    const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+      calls.push({ url: String(input), init })
+      const data = String(input).endsWith('/csrf') ? { headerName: 'X-XSRF-TOKEN', token: 'csrf-message' }
+        : String(input).includes('/admin/messages?') ? { items: [message], page: 2, size: 12, total: 14 }
+          : message
+      return new Response(JSON.stringify({ code: 'OK', message: '成功', traceId: 'message', data }), { status: 200 })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const page = await getAdminMessages({ page: 2, size: 12, source: 'contact', status: 'new' })
+    const updated = await updateAdminMessage(12, { status: 'resolved', adminNote: '已回复' })
+
+    expect(page.items).toHaveLength(1)
+    expect(calls[0].url).toBe('/api/admin/messages?page=2&size=12&source=contact&status=new')
+    expect(updated.status).toBe('resolved')
+    expect(calls[2].url).toBe('/api/admin/messages/12')
+    expect(calls[2].init?.method).toBe('PATCH')
+    expect(new Headers(calls[2].init?.headers).get('X-XSRF-TOKEN')).toBe('csrf-message')
+    expect(JSON.parse(String(calls[2].init?.body))).toEqual({ status: 'resolved', adminNote: '已回复' })
+  })
+
+  it('loads and moderates comments through the contract endpoints', async () => {
+    const calls: Array<{ url: string; init?: RequestInit }> = []
+    const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+      calls.push({ url: String(input), init })
+      const data = String(input).endsWith('/csrf') ? { headerName: 'X-XSRF-TOKEN', token: 'csrf-comment' }
+        : String(input).includes('/admin/comments?') ? { items: [{ id: 9, postSlug: 'walk', postTitle: '散步', name: '林', body: '很喜欢', createdAt: '2026-12-04T00:00:00Z', status: 'pending' }], page: 1, size: 20, total: 1 }
+          : undefined
+      return new Response(JSON.stringify({ code: 'OK', message: '成功', traceId: 'comment', data: data ?? null }), { status: 200 })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const page = await getAdminComments({ page: 1, size: 20, status: 'pending' })
+    await moderateAdminComment(9, 'approved')
+
+    expect(page.items[0].status).toBe('pending')
+    expect(calls[0].url).toBe('/api/admin/comments?page=1&size=20&status=pending')
+    expect(calls[2].url).toBe('/api/admin/comments/9/status')
+    expect(calls[2].init?.method).toBe('PATCH')
+    expect(new Headers(calls[2].init?.headers).get('X-XSRF-TOKEN')).toBe('csrf-comment')
+    expect(JSON.parse(String(calls[2].init?.body))).toEqual({ status: 'approved' })
+  })
+
+  it('searches and deletes media using the library endpoints', async () => {
+    const calls: Array<{ url: string; init?: RequestInit }> = []
+    const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+      calls.push({ url: String(input), init })
+      const data = String(input).endsWith('/csrf') ? { headerName: 'X-XSRF-TOKEN', token: 'csrf-library' }
+        : String(input).includes('/admin/media?') ? { items: [{ id: 3, url: '/media/3/a.webp', fileName: 'a.webp', mimeType: 'image/webp', sizeBytes: 1000, alt: '封面', createdAt: '2026-12-04T00:00:00Z' }], page: 1, size: 24, total: 1 }
+          : undefined
+      return new Response(JSON.stringify({ code: 'OK', message: '成功', traceId: 'media', data: data ?? null }), { status: 200 })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const page = await getAdminMedia({ page: 1, size: 24, q: '封面' })
+    await deleteAdminMedia(3)
+
+    expect(page.items[0].id).toBe(3)
+    expect(calls[0].url).toBe('/api/admin/media?page=1&size=24&q=%E5%B0%81%E9%9D%A2')
+    expect(calls[2].url).toBe('/api/admin/media/3')
+    expect(calls[2].init?.method).toBe('DELETE')
+    expect(new Headers(calls[2].init?.headers).get('X-XSRF-TOKEN')).toBe('csrf-library')
   })
 })

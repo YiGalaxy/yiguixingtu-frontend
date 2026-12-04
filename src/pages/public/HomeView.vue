@@ -15,7 +15,7 @@ const featuredQuery = useQuery({ queryKey: ['public', 'posts', 'featured'], quer
       <p class="eyebrow">阅读 · 城市漫游 · 日常片段</p>
       <h1 id="hero-title">{{ siteQuery.data.value?.heroTitle || '把时间放慢，记下路上的微光。' }}</h1>
       <p class="hero-copy">{{ siteQuery.data.value?.heroDescription || '在亿轨星途，收藏读过的句子、走过的街道，以及那些值得反复回想的小事。' }}</p>
-      <RouterLink class="primary-link" to="/blog">从最新文章开始 <span aria-hidden="true">↗</span></RouterLink>
+      <RouterLink class="primary-link" :to="siteQuery.data.value?.heroActionUrl || '/blog'">{{ siteQuery.data.value?.heroActionLabel || '从最新文章开始' }} <span aria-hidden="true">↗</span></RouterLink>
       <div class="hero-mark" aria-hidden="true">轨</div>
     </section>
 

@@ -12,6 +12,9 @@ const routes = [
   { path: '/admin/posts/new', name: 'admin-post-create', component: () => import('@/pages/admin/AdminPostEditorView.vue'), meta: { title: '新建文章', requiresAdmin: true } },
   { path: '/admin/posts/:id/edit', name: 'admin-post-edit', component: () => import('@/pages/admin/AdminPostEditorView.vue'), meta: { title: '编辑文章', requiresAdmin: true } },
   { path: '/admin/settings', name: 'admin-settings', component: () => import('@/pages/admin/AdminSiteSettingsView.vue'), meta: { title: '站点设置', requiresAdmin: true } },
+  { path: '/admin/messages', name: 'admin-messages', component: () => import('@/pages/admin/AdminMessagesView.vue'), meta: { title: '联系消息', requiresAdmin: true } },
+  { path: '/admin/comments', name: 'admin-comments', component: () => import('@/pages/admin/AdminCommentsView.vue'), meta: { title: '评论审核', requiresAdmin: true } },
+  { path: '/admin/media', name: 'admin-media', component: () => import('@/pages/admin/AdminMediaView.vue'), meta: { title: '媒体库', requiresAdmin: true } },
   { path: '/admin/:pathMatch(.*)*', name: 'admin-placeholder', component: () => import('@/pages/PlaceholderView.vue'), meta: { title: '管理后台', requiresAdmin: true } },
   { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/pages/PlaceholderView.vue'), meta: { title: '页面未找到' } },
 ]

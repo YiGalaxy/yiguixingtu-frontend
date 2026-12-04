@@ -50,3 +50,10 @@
 - API：公开消息按冻结契约写入 `/api/messages`；后台设置使用 `/api/admin/site-settings` GET/PUT，PUT 自动获取并携带 CSRF token。
 - 测试：`npm run type-check`、`npm run build`、`npm run test:unit` 通过（4 个测试文件、14 项测试）。Playwright mock 验证联系表单提交反馈、关于页作者内容、后台读取/保存设置成功状态。
 - 风险/下一步：站点设置页当前覆盖首页与作者基础字段；社交链接、页脚链接、图库和首页角色素材配置还需媒体库管理 UI 配合完成。真实服务端联调待后端环境启动。
+
+## 2026-12-04 — 管理消息、评论审核、媒体库与完整站点配置
+
+- 变更：新增联系消息收件箱（来源/状态筛选、状态更新、内部备注）、评论审核（通过/拒绝/垃圾标记）、媒体库（搜索、图片上传、删除）后台页面；站点设置扩展到社交链接、页脚链接、图库、首页角色对话和精选文章 slug，首页主按钮读取后台配置。
+- API：对应冻结契约 `/api/admin/messages`、`/api/admin/comments`、`/api/admin/media`、`/api/admin/site-settings`，所有写请求遵循 CSRF token 流程。
+- 测试：`npm run type-check`、`npm run build`、`npm run test:unit` 通过（4 个测试文件、17 项测试）。单测覆盖消息筛选/备注/状态、评论审核、媒体分页删除和 CSRF；Playwright mock 检查消息列表与状态操作、评论审核列表、媒体卡片、完整站点设置表单，console 0 error/0 warning。
+- 风险/下一步：媒体删除引用冲突等边界由后端 API 返回，前端显示服务端错误；真实数据库、媒体存储与会话联调待完整 Docker 环境启动。
