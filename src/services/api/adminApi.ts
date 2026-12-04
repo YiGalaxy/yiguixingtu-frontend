@@ -1,5 +1,5 @@
 import { apiRequest, clearCsrfToken } from './client'
-import type { AdminPost, AdminPostSummary, AdminUser, Category, MediaAsset, PageData, PostWrite, Tag } from './publicApi'
+import type { AdminPost, AdminPostSummary, AdminUser, Category, MediaAsset, PageData, PostWrite, SiteConfig, Tag } from './publicApi'
 
 export function loginAdmin(username: string, password: string): Promise<AdminUser> {
   return apiRequest<AdminUser>('/api/admin/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) })
@@ -51,4 +51,12 @@ export function uploadAdminMedia(file: File, alt = ''): Promise<MediaAsset> {
   form.set('file', file)
   if (alt) form.set('alt', alt)
   return apiRequest<MediaAsset>('/api/admin/media', { method: 'POST', body: form })
+}
+
+export function getAdminSiteSettings(): Promise<SiteConfig> {
+  return apiRequest<SiteConfig>('/api/admin/site-settings')
+}
+
+export function updateAdminSiteSettings(settings: SiteConfig): Promise<SiteConfig> {
+  return apiRequest<SiteConfig>('/api/admin/site-settings', { method: 'PUT', body: JSON.stringify(settings) })
 }

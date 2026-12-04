@@ -17,6 +17,7 @@ const logout = useMutation({ mutationFn: logoutAdmin, onSuccess: () => { queryCl
         <RouterLink to="/admin/posts">文章管理</RouterLink>
         <RouterLink to="/admin/posts/new">新建文章</RouterLink>
         <p class="nav-caption">站点</p>
+        <RouterLink to="/admin/settings">站点设置</RouterLink>
         <RouterLink to="/">查看前台 ↗</RouterLink>
       </nav>
       <button class="logout-button" type="button" :disabled="logout.isPending.value" @click="logout.mutate()">{{ logout.isPending.value ? '正在退出…' : '退出登录' }}</button>

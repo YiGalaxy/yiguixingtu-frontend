@@ -133,8 +133,20 @@ export interface SiteConfig {
   featuredPostSlugs?: string[]
 }
 
+export interface PublicMessageWrite {
+  source: 'guestbook' | 'contact'
+  name: string
+  email?: string | null
+  subject: string
+  body: string
+}
+
 export function getSite(): Promise<SiteConfig> {
   return apiRequest<SiteConfig>('/api/site')
+}
+
+export function submitPublicMessage(message: PublicMessageWrite): Promise<SubmissionResult> {
+  return apiRequest<SubmissionResult>('/api/messages', { method: 'POST', body: JSON.stringify(message) })
 }
 
 export function getPost(slug: string): Promise<PostDetail> {

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { getPosts } from './publicApi'
+import { getPosts, submitPublicMessage } from './publicApi'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -30,5 +30,23 @@ describe('public API client', () => {
     }), { status: 400, headers: { 'Content-Type': 'application/json' } })))
 
     await expect(getPosts()).rejects.toMatchObject({ status: 400, code: 'BAD_REQUEST', message: '筛选条件无效', traceId: 'trace-42' })
+  })
+
+  it('submits contact messages with the contact source and exact contract fields', async () => {
+    const fetchMock = vi.fn<typeof fetch>(async (input) => String(input).endsWith('/csrf')
+      ? new Response(JSON.stringify({ code: 'OK', message: '成功', traceId: 'csrf', data: { headerName: 'X-XSRF-TOKEN', token: 'csrf-contact' } }), { status: 200 })
+      : new Response(JSON.stringify({
+        code: 'OK', message: '留言已收到', traceId: 'message-1',
+        data: { id: 7, status: 'new', message: '留言已收到' },
+      }), { status: 202, headers: { 'Content-Type': 'application/json' } }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    const result = await submitPublicMessage({ source: 'contact', name: '林', email: null, subject: '站点反馈', body: '测试留言内容' })
+
+    expect(result).toEqual({ id: 7, status: 'new', message: '留言已收到' })
+    expect(fetchMock.mock.calls[1][0]).toBe('/api/messages')
+    expect(fetchMock.mock.calls[1][1]?.method).toBe('POST')
+    expect(new Headers(fetchMock.mock.calls[1][1]?.headers).get('X-XSRF-TOKEN')).toBe('csrf-contact')
+    expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body))).toEqual({ source: 'contact', name: '林', email: null, subject: '站点反馈', body: '测试留言内容' })
   })
 })

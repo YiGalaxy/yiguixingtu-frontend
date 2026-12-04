@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { clearCsrfToken } from './client'
-import { createAdminPost, loginAdmin, updateAdminPostStatus, uploadAdminMedia } from './adminApi'
+import { createAdminPost, getAdminSiteSettings, loginAdmin, updateAdminPostStatus, updateAdminSiteSettings, uploadAdminMedia } from './adminApi'
 
 afterEach(() => {
   clearCsrfToken()
@@ -82,5 +82,24 @@ describe('admin API services', () => {
     expect((requests[1].init?.body as FormData).get('file')).toBe(file)
     expect((requests[1].init?.body as FormData).get('alt')).toBe('封面图')
     expect(new Headers(requests[1].init?.headers).has('Content-Type')).toBe(false)
+  })
+
+  it('reads and updates site settings through the frozen admin endpoints', async () => {
+    const calls: Array<{ url: string; init?: RequestInit }> = []
+    const settings = { siteTitle: '亿轨星途', heroTitle: '记录星途', authorName: '远行者' }
+    const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+      calls.push({ url: String(input), init })
+      const data = String(input).endsWith('/csrf') ? { headerName: 'X-XSRF-TOKEN', token: 'csrf-settings' } : settings
+      return new Response(JSON.stringify({ code: 'OK', message: '成功', traceId: 'settings', data }), { status: 200 })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    expect(await getAdminSiteSettings()).toEqual(settings)
+    expect(await updateAdminSiteSettings(settings)).toEqual(settings)
+
+    expect(calls.map((call) => call.url)).toEqual(['/api/admin/site-settings', '/api/admin/auth/csrf', '/api/admin/site-settings'])
+    expect(calls[2].init?.method).toBe('PUT')
+    expect(new Headers(calls[2].init?.headers).get('X-XSRF-TOKEN')).toBe('csrf-settings')
+    expect(JSON.parse(String(calls[2].init?.body))).toEqual(settings)
   })
 })
