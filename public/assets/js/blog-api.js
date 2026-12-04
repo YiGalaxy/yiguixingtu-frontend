@@ -122,23 +122,11 @@
     title.textContent = post.title;
     heading.append(title);
 
-    const footer = document.createElement('div');
-    footer.className = 'pl-blog-item-content-author';
-    const author = document.createElement('div');
-    author.className = 'pl-admin';
-    const authorImage = document.createElement('img');
-    authorImage.src = 'assets/img/blog/author.jpg';
-    authorImage.alt = '';
-    const authorName = document.createElement('a');
-    authorName.href = 'about.html';
-    authorName.textContent = '林屿';
-    author.append(authorImage, authorName);
     const read = document.createElement('a');
     read.href = articleHref(post);
     read.className = 'pl-read-btn';
     read.textContent = '继续阅读 →';
-    footer.append(author, read);
-    content.append(meta, heading, footer);
+    content.append(meta, heading, read);
     card.append(content);
     column.append(card);
     return column;
@@ -153,14 +141,11 @@
     content.className = 'pl-blog-box-content';
     const meta = document.createElement('div');
     meta.className = 'pl-blog-box-content-meta mb-10';
-    const author = document.createElement('a');
-    author.href = 'about.html';
-    author.textContent = '林屿';
     const date = document.createElement('span');
     date.textContent = post.date;
     const category = document.createElement('span');
     category.textContent = `${post.category} · ${post.read_minutes} 分钟阅读`;
-    meta.append(author, date, category);
+    meta.append(date, category);
     const inner = document.createElement('div');
     inner.className = 'pl-blog-box-content-inner';
     const heading = document.createElement('h3');
@@ -458,12 +443,8 @@
       const meta = document.getElementById('api-post-meta');
       if (meta) meta.lastElementChild.textContent = `${post.read_minutes} 分钟阅读 · ${post.category}`;
       const paragraphs = document.getElementById('api-post-paragraphs');
-      paragraphs.replaceChildren(...post.paragraphs.map((text) => {
-        const paragraph = document.createElement('p');
-        paragraph.className = 'pl-blog-details-content-text mb-25';
-        paragraph.textContent = text;
-        return paragraph;
-      }));
+      paragraphs.classList.add('markdown-content');
+      paragraphs.innerHTML = window.renderArticleMarkdown(post.bodyMarkdown || post.body || '');
       const quote = document.getElementById('api-post-quote');
       if (quote) quote.textContent = post.quote;
       const tags = document.querySelector('.pl-blog-details-tag-list');
@@ -502,7 +483,7 @@
             body: JSON.stringify({ name: formData.get('name'), body: formData.get('comments') }),
           });
           form.reset();
-          setStatus(form, '留言已保存。');
+          setStatus(form, '评论已提交，审核通过后将显示。');
           await populateComments(slug);
         } catch (error) {
           setStatus(form, error.message, true);
@@ -517,7 +498,7 @@
       document.getElementById('api-post-quote')?.closest('.pl-blog-quote')?.setAttribute('hidden', '');
       document.querySelector('.pl-blog-details-tag')?.setAttribute('hidden', '');
       const comments = document.getElementById('api-post-comments');
-      comments?.replaceChildren(document.createTextNode('这篇文章暂时无法读取留言。'));
+      comments?.replaceChildren(document.createTextNode('这篇文章暂时无法读取评论。'));
       document.getElementById('api-comment-form')?.closest('.blog-replay-form')?.setAttribute('hidden', '');
     }
   }
@@ -527,7 +508,7 @@
     if (!container) return;
     const comments = await request(`/posts/${encodeURIComponent(slug)}/comments`);
     container.replaceChildren(...comments.map(renderComment));
-    if (!comments.length) container.textContent = '还没有留言，欢迎写下第一条。';
+    if (!comments.length) container.textContent = '还没有评论，欢迎写下第一条。';
   }
 
   function bindMessageForm() {

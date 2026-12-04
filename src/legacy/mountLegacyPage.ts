@@ -4,7 +4,7 @@ type LegacyPageOptions = { bodyClass: string; title: string; scripts: string[] }
 type ComicGalleryWindow = Window & { initComicGallery?: () => (() => void) | void }
 
 const loaded = new Set<string>()
-const assetVersion = '20261204-3'
+const assetVersion = '20261205-1'
 
 function loadScript(src: string): Promise<void> {
   if (loaded.has(src)) return Promise.resolve()

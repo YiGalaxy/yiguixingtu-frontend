@@ -161,12 +161,12 @@
                                 </div>
                             </div>
                             <div class="blog-details-comments-wrap mb-65">
-                                <h5 class="blog-details-comments-title">留言</h5>
+                                <h5 class="blog-details-comments-title">评论</h5>
                                 <div class="pl-comments-box-wrap" id="api-post-comments">
                                 </div>
                             </div>
                             <div class="blog-replay-form mb-70">
-                                <h4 class="blog-details-comments-title mb-45">留下一条留言</h4>
+                                <h4 class="blog-details-comments-title mb-45">留下评论</h4>
                                 <form action="#" id="api-comment-form">
                                     <div class="row">
                                         <div class="col-12">
@@ -176,10 +176,10 @@
                                             <input type="email" name="email" id="email" placeholder="邮箱（选填）">
                                         </div>
                                         <div class="col-12">
-                                            <textarea name="comments" id="comments" cols="30" rows="10" placeholder="写下你的想法……" required maxlength="1200"></textarea>
+                                            <textarea name="comments" id="comments" cols="30" rows="10" placeholder="写下你的评论……" required maxlength="1200"></textarea>
                                         </div>
                                         <div class="col-12">
-                                            <button type="submit" class="pl-theme-btn">发送留言</button>
+                                            <button type="submit" class="pl-theme-btn">发表评论</button>
                                         </div>
                                     </div>
                                 </form>

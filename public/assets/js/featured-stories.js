@@ -50,12 +50,14 @@
     });
   }
 
-  fetch('/api/posts?featured=true&size=6')
-    .then((response) => response.ok ? response.json() : Promise.reject(new Error('文章接口不可用')))
-    .then((envelope) => {
-      const page = envelope.data || envelope;
-      const posts = (page.items || []).map((post) => ({ ...post, date: post.publishedAt, read_minutes: post.readMinutes, image: post.coverUrl }));
-      showPosts(posts);
+  const readJson = (url) => fetch(url).then((response) => response.ok ? response.json() : Promise.reject(new Error('文章接口不可用'))).then((envelope) => envelope.data || envelope);
+  readJson('/api/site')
+    .then((site) => {
+      if (!Array.isArray(site.featuredPostSlugs)) return readJson('/api/posts?featured=true&size=6').then((page) => page.items || []);
+      if (!site.featuredPostSlugs.length) return [];
+      return Promise.all(site.featuredPostSlugs.map((slug) => readJson('/api/posts/' + encodeURIComponent(slug)).catch(() => null)))
+        .then((posts) => posts.filter(Boolean));
     })
+    .then((posts) => showPosts(posts.map((post) => ({ ...post, date: post.publishedAt, read_minutes: post.readMinutes, image: post.coverUrl }))))
     .catch(() => showPosts([]));
 })();

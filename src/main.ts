@@ -4,6 +4,15 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
 import './styles/base.css'
+import { renderMarkdown } from './features/content/renderMarkdown'
+
+declare global {
+  interface Window {
+    renderArticleMarkdown: (markdown: string) => string
+  }
+}
+
+window.renderArticleMarkdown = renderMarkdown
 
 const queryClient = new QueryClient({
   defaultOptions: {

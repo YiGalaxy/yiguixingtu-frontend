@@ -92,6 +92,11 @@ function publishPost(): void {
     feedback.value = '请填写文章标题和正文。'
     return
   }
+  if (!coverMediaId.value) {
+    feedbackError.value = true
+    feedback.value = '请先上传文章封面，再发布文章。'
+    return
+  }
   form.status = 'published'
   publishMutation.mutate()
 }
