@@ -1,5 +1,5 @@
 (() => {
-  const slides = [
+  const defaultSlides = [
     { src: '/assets/img/comic/gpt-image_20261203_132631_1.png', title: '灯下的一页', description: '在安静的咖啡馆里，把时间留给阅读。' },
     { src: '/assets/img/comic/gpt-image_20261203_130641_1.png', title: '雨夜街巷', description: '雨停以后，沿着熟悉的街道慢慢回家。' },
     { src: '/assets/img/comic/gpt-image_20261203_123823_1.png', title: '旧城一角', description: '转过街角，遇见一段被时光留下的风景。' },
@@ -9,8 +9,7 @@
   ];
   let cleanupCurrent;
 
-  function initComicGallery() {
-    cleanupCurrent?.();
+  function renderComicGallery(slides) {
     const wall = document.querySelector('#comic-gallery');
     const canvas = wall?.querySelector('#comic-gallery-canvas');
     if (!wall || !canvas) return undefined;
@@ -25,10 +24,6 @@
     const captionTitle = wall.querySelector('[data-gallery-caption-title]');
     const captionDescription = wall.querySelector('[data-gallery-caption-description]');
     const playlist = [...slides];
-    for (let index = playlist.length - 1; index > 0; index -= 1) {
-      const randomIndex = Math.floor(Math.random() * (index + 1));
-      [playlist[index], playlist[randomIndex]] = [playlist[randomIndex], playlist[index]];
-    }
     const images = playlist.map((slide) => {
       const image = new Image();
       image.decoding = 'async';
@@ -231,7 +226,7 @@
     resize();
     scheduleAutoplay();
 
-    cleanupCurrent = () => {
+    const cleanup = () => {
       cancelAnimationFrame(animationFrame);
       window.clearTimeout(autoplayTimer);
       window.removeEventListener('resize', resize);
@@ -241,10 +236,46 @@
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointerup', onPointerUp);
       images.forEach((image) => { image.onload = null; image.onerror = null; });
-      cleanupCurrent = undefined;
+
     };
-    return cleanupCurrent;
+    return cleanup;
   }
 
+  function initComicGallery() {
+    cleanupCurrent?.();
+    const wall = document.querySelector('#comic-gallery');
+    if (!wall) return;
+    const controller = new AbortController();
+    let stopped = false;
+    let cleanupRender;
+    const start = (slides) => {
+      if (stopped || !wall.isConnected) return;
+      if (!slides.length) {
+        wall.querySelector('canvas')?.setAttribute('hidden', '');
+        wall.querySelector('.comic-gallery-controls')?.setAttribute('hidden', '');
+        const caption = wall.querySelector('[data-gallery-caption]');
+        if (caption) {
+          caption.hidden = false;
+          caption.querySelector('[data-gallery-caption-title]').textContent = '暂无展示图片';
+          caption.querySelector('[data-gallery-caption-description]').textContent = '管理员可以在后台“首页图片墙”添加图片。';
+        }
+        return;
+      }
+      cleanupRender = renderComicGallery(slides);
+    };
+    fetch('/api/site', { signal: controller.signal, credentials: 'same-origin' })
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error('图库配置读取失败')))
+      .then((envelope) => {
+        const config = envelope.data || {};
+        const slides = Array.isArray(config.gallery)
+          ? config.gallery.filter((item) => item.enabled && item.url).sort((a, b) => a.sortOrder - b.sortOrder)
+            .map((item) => ({ src: item.url, title: item.title, description: item.description }))
+          : defaultSlides;
+        start(slides);
+      })
+      .catch((error) => { if (error.name !== 'AbortError') start(defaultSlides); });
+    cleanupCurrent = () => { stopped = true; controller.abort(); cleanupRender?.(); };
+    return cleanupCurrent;
+  }
   window.initComicGallery = initComicGallery;
 })();

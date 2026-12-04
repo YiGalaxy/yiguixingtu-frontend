@@ -13,6 +13,7 @@ const pageTitle = computed(() => ({
   'admin-dashboard': '仪表盘', 'admin-posts': '文章管理', 'admin-post-create': '新建文章',
   'admin-post-edit': '编辑文章', 'admin-taxonomy': '分类与标签', 'admin-comments': '评论审核',
   'admin-messages': '联系消息', 'admin-media': '媒体库', 'admin-settings': '站点设置',
+  'admin-gallery': '首页图片墙',
 }[String(route.name)] || '内容工作室'))
 const logout = useMutation({
   mutationFn: logoutAdmin,
@@ -35,6 +36,7 @@ const logout = useMutation({
         <li><RouterLink to="/admin/posts/new" active-class="is-active"><i class="adm-nav-icon fal fa-edit" style="color:var(--adm-blue)"></i>新建文章</RouterLink></li>
         <li><RouterLink to="/admin/taxonomy" active-class="is-active"><i class="adm-nav-icon fal fa-tags" style="color:var(--adm-yellow)"></i>分类与标签</RouterLink></li>
         <li><RouterLink to="/admin/media" active-class="is-active"><i class="adm-nav-icon fal fa-images" style="color:var(--adm-purple)"></i>媒体库</RouterLink></li>
+        <li><RouterLink to="/admin/gallery" active-class="is-active"><i class="adm-nav-icon fal fa-image" style="color:var(--adm-green)"></i>首页图片墙</RouterLink></li>
         <li class="adm-nav-section">互动</li>
         <li><RouterLink to="/admin/comments" active-class="is-active"><i class="adm-nav-icon fal fa-comments" style="color:var(--adm-yellow)"></i>评论审核</RouterLink></li>
         <li><RouterLink to="/admin/messages" active-class="is-active"><i class="adm-nav-icon fal fa-envelope" style="color:var(--adm-blue)"></i>联系消息</RouterLink></li>
@@ -66,6 +68,7 @@ const logout = useMutation({
 .adm-sidebar-logout:disabled { opacity: .5; cursor: wait; }
 .adm-main { min-width: 0; }
 .adm-content :deep(.admin-page-heading h1) { color: var(--adm-ink); font-family: var(--adm-font-display); }
+.adm-content :deep(.editor-section-heading h2), .adm-content :deep(.settings-list-heading h2) { color: var(--adm-ink); }
 .adm-content :deep(.admin-page-heading .eyebrow) { color: var(--adm-purple); }
 .adm-content :deep(.admin-panel) { border: 1px solid rgba(255,255,255,.2); border-radius: 0; background: var(--adm-bg-card); box-shadow: var(--adm-shadow); }
 .adm-content :deep(.admin-primary-button), .adm-content :deep(.admin-secondary-button) { border: 1px solid var(--adm-purple); border-radius: 0; background: var(--adm-purple); color: #fff; font-family: var(--adm-font-body); }

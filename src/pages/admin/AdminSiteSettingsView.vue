@@ -26,7 +26,6 @@ const saveMutation = useMutation({
 })
 function addSocialLink(): void { form.socialLinks = [...(form.socialLinks || []), { platform: 'other', label: '', url: '', sortOrder: (form.socialLinks?.length || 0) + 1, enabled: true }] }
 function addFooterLink(): void { form.footerLinks = [...(form.footerLinks || []), { label: '', url: '', sortOrder: (form.footerLinks?.length || 0) + 1, enabled: true }] }
-function addGalleryItem(): void { form.gallery = [...(form.gallery || []), { mediaId: 0, title: '', description: '', sortOrder: (form.gallery?.length || 0) + 1, enabled: true }] }
 function addHeroCharacter(): void { form.heroCharacters = [...(form.heroCharacters || []), { name: '', imageMediaId: 0, dialogue: [], sortOrder: (form.heroCharacters?.length || 0) + 1, enabled: true }] }
 function setDialogue(index: number, text: string): void {
   const characters = [...(form.heroCharacters || [])]
@@ -59,10 +58,7 @@ function setDialogue(index: number, text: string): void {
         <p v-if="!form.footerLinks?.length" class="muted-copy">暂无自定义页脚链接。</p>
         <article v-for="(link, index) in form.footerLinks || []" :key="`footer-${index}`" class="settings-item-row"><label>显示名称<input v-model="link.label" maxlength="80" /></label><label>链接地址<input v-model="link.url" maxlength="500" /></label><label>排序<input v-model.number="link.sortOrder" type="number" /></label><label class="settings-enabled"><input v-model="link.enabled" type="checkbox" />启用</label><button class="link-button" type="button" @click="form.footerLinks?.splice(index, 1)">移除</button></article>
       </section>
-      <section class="admin-panel settings-panel"><header class="settings-list-heading"><div><p class="eyebrow">GALLERY</p><h2>首页图库</h2></div><button class="admin-secondary-button" type="button" @click="addGalleryItem">添加图库项目</button></header>
-        <p class="muted-copy">填写已上传媒体的 ID；可在媒体库查看和管理图片。</p>
-        <article v-for="(item, index) in form.gallery || []" :key="`gallery-${index}`" class="settings-item-row"><label>媒体 ID<input v-model.number="item.mediaId" type="number" min="1" /></label><label>标题<input v-model="item.title" maxlength="160" /></label><label>说明<input v-model="item.description" maxlength="500" /></label><label>排序<input v-model.number="item.sortOrder" type="number" /></label><label class="settings-enabled"><input v-model="item.enabled" type="checkbox" />启用</label><button class="link-button" type="button" @click="form.gallery?.splice(index, 1)">移除</button></article>
-      </section>
+      <section class="admin-panel settings-panel"><h2>首页图片墙</h2><p class="muted-copy">图片墙已提供独立配置页面，可选择媒体、上传、排序和开关展示。</p><RouterLink class="admin-secondary-button" to="/admin/gallery">管理首页图片墙 ↗</RouterLink></section>
       <section class="admin-panel settings-panel"><header class="settings-list-heading"><div><p class="eyebrow">HERO CHARACTERS</p><h2>首页角色</h2></div><button class="admin-secondary-button" type="button" @click="addHeroCharacter">添加角色</button></header>
         <p class="muted-copy">填写已上传角色图片的媒体 ID；每行一条角色对话。</p>
         <article v-for="(character, index) in form.heroCharacters || []" :key="`character-${index}`" class="settings-item-row"><label>角色名称<input v-model="character.name" maxlength="80" /></label><label>图片媒体 ID<input v-model.number="character.imageMediaId" type="number" min="1" /></label><label>角色对话<textarea :value="character.dialogue.join('\n')" rows="3" @input="setDialogue(index, ($event.target as HTMLTextAreaElement).value)" /></label><label>排序<input v-model.number="character.sortOrder" type="number" /></label><label class="settings-enabled"><input v-model="character.enabled" type="checkbox" />启用</label><button class="link-button" type="button" @click="form.heroCharacters?.splice(index, 1)">移除</button></article>

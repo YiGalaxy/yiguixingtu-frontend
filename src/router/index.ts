@@ -23,6 +23,7 @@ const routes = [
   { path: '/admin/posts/new', name: 'admin-post-create', component: () => import('@/pages/admin/AdminPostEditorView.vue'), meta: { title: '亿轨星途', requiresAdmin: true } },
   { path: '/admin/posts/:id/edit', name: 'admin-post-edit', component: () => import('@/pages/admin/AdminPostEditorView.vue'), meta: { title: '亿轨星途', requiresAdmin: true } },
   { path: '/admin/settings', name: 'admin-settings', component: () => import('@/pages/admin/AdminSiteSettingsView.vue'), meta: { title: '亿轨星途', requiresAdmin: true } },
+  { path: '/admin/gallery', name: 'admin-gallery', component: () => import('@/pages/admin/AdminGalleryView.vue'), meta: { title: '亿轨星途', requiresAdmin: true } },
   { path: '/admin/messages', name: 'admin-messages', component: () => import('@/pages/admin/AdminMessagesView.vue'), meta: { title: '亿轨星途', requiresAdmin: true } },
   { path: '/admin/comments', name: 'admin-comments', component: () => import('@/pages/admin/AdminCommentsView.vue'), meta: { title: '亿轨星途', requiresAdmin: true } },
   { path: '/admin/media', name: 'admin-media', component: () => import('@/pages/admin/AdminMediaView.vue'), meta: { title: '亿轨星途', requiresAdmin: true } },
