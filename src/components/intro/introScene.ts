@@ -33,9 +33,15 @@ export function createFracture(width: number, height: number) {
       const center = vertices.reduce((sum, p) => ({ x: sum.x + p.x / vertices.length, y: sum.y + p.y / vertices.length }), { x: 0, y: 0 })
       const dx = (center.x - impact.x) / width
       const dy = (center.y - impact.y) / height
+      const left = Math.max(0, Math.floor(Math.min(...vertices.map((p) => p.x))))
+      const top = Math.max(0, Math.floor(Math.min(...vertices.map((p) => p.y))))
+      const right = Math.min(width, Math.ceil(Math.max(...vertices.map((p) => p.x))))
+      const bottom = Math.min(height, Math.ceil(Math.max(...vertices.map((p) => p.y))))
       return {
         id: `intro-shard-${i}-${band}`,
         points: serialize(vertices),
+        vertices,
+        bounds: { left, top, width: Math.max(1, right - left), height: Math.max(1, bottom - top) },
         style: {
           '--flight-x': `${(dx * 120 + (i % 2 ? 5 : -5)).toFixed(2)}vw`,
           '--flight-y': `${(dy * 120 - 5).toFixed(2)}vh`,
@@ -44,7 +50,7 @@ export function createFracture(width: number, height: number) {
           '--flight-ry': `${(i % 3 ? -1 : 1) * (28 + (i * 13 + band * 7) % 62)}deg`,
           '--flight-rz': `${(i % 2 ? -1 : 1) * (8 + band * 12)}deg`,
           '--flight-delay': `${3900 + band * 35 + (i % 3) * 18}ms`,
-          transformOrigin: `${center.x}px ${center.y}px`,
+          transformOrigin: `${center.x - left}px ${center.y - top}px`,
         },
       }
     })
