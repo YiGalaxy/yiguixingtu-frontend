@@ -17,3 +17,11 @@
 - 验证：Redocly 结构有效；23 项建议性 warning，主要是部分管理操作未显式重复声明 4xx 响应及文档 tag/license 元信息。
 - 提交：待契约增量提交后回填 hash。
 - 下一项工作：主协调者同步冻结契约至后端；前端开始实现类型化 API client 和首页/列表垂直功能。
+
+## 2026-12-04 — 公开博客列表与筛选
+
+- 变更：添加共享公开站点导航/页脚、文章列表、分类查询、关键词/阅读时长/排序/分页 query state、加载骨架、空态、错误重试和 API 错误类型。
+- 素材：只复制 `hard-assets.csv` 白名单中的 9 个实际引用硬性 UI 文件，逐文件校验 SHA-256；记录于 `docs/assets/migrated-hard-assets.csv`。品牌和来源图的最终许可仍须负责人复核；文章封面/角色/图库候选没有迁入静态资源。
+- 测试：`npm run type-check`、`npm run build`、`npm run test:unit` 通过（2 个测试文件、6 项测试）。Playwright 用契约响应模拟 `/api/categories` 与 `/api/posts`，验证分类选择、搜索 URL 状态、文章卡片、桌面/390px 窄屏与控制台；窄屏 `scrollWidth=390`，console 0 error/warning。真实服务端未在 5174 启动，独立请求时代理返回 502，列表显示重试错误态。
+- 提交：待博客垂直切片提交后回填哈希。
+- 下一步：接入文章详情和评论页，再实现联系表单、登录与管理端；等待后端服务可联调。

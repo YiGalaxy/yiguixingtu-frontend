@@ -2,7 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 const routes = [
   { path: '/', name: 'home', component: () => import('@/pages/public/HomeView.vue'), meta: { title: '亿轨星途' } },
-  { path: '/blog', name: 'blog', component: () => import('@/pages/PlaceholderView.vue'), meta: { title: '文章' } },
+  { path: '/blog', name: 'blog', component: () => import('@/pages/public/BlogListView.vue'), meta: { title: '文章' } },
   { path: '/blog/:slug', name: 'article', component: () => import('@/pages/PlaceholderView.vue'), meta: { title: '文章详情' } },
   { path: '/about', name: 'about', component: () => import('@/pages/PlaceholderView.vue'), meta: { title: '关于我' } },
   { path: '/contact', name: 'contact', component: () => import('@/pages/PlaceholderView.vue'), meta: { title: '留言' } },

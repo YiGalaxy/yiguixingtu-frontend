@@ -22,7 +22,7 @@ npx --yes @redocly/cli lint docs/api/openapi.yaml
 
 ## 素材规则
 
-只按 `docs/assets/` 中审核通过的素材清单迁移硬性品牌/UI 文件。后台可管理的文章图、图库和作者内容作为媒体记录处理，不作为无引用的静态资源整体复制。提交业务素材前运行完整性检查并确认引用。
+只按 `docs/assets/` 中审核通过的素材清单迁移硬性品牌/UI 文件。当前迁入并实际引用的清单见 [`migrated-hard-assets.csv`](docs/assets/migrated-hard-assets.csv)；清单中的来源/许可仍需负责人复核。后台可管理的文章图、图库和作者内容作为媒体记录处理，不作为无引用的静态资源整体复制。提交业务素材前运行完整性检查并确认引用。
 
 ## Git 约定
 
