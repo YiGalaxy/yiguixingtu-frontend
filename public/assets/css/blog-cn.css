@@ -118,6 +118,9 @@ html[lang="zh-CN"] body { font-family: "Microsoft YaHei", "PingFang SC", "Noto S
   line-height: 1.7;
   text-align: center;
 }
+.site-filing-info a { display: inline-flex; align-items: center; gap: 5px; color: inherit; text-decoration: none; }
+.site-filing-info a:hover, .site-filing-info a:focus-visible { color: #fff; text-decoration: underline; }
+.site-filing-police-icon { width: 18px; height: 20px; object-fit: contain; }
 .pl-footer-copyright-menu ul li a.admin-login-link {
   color: #b9aaff;
   white-space: nowrap;

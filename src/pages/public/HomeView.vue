@@ -352,8 +352,8 @@
                                 </div>
                                 <div class="pl-footer-widget-contact mb-15 pl-phone">
                                     <span>联系：</span>
-                                    <a href="/contact">请通过留言联系</a>
-                                    <a href="/contact">欢迎来信交流</a>
+                                    <a href="/contact">可以通过留言与我联系</a>
+                                    <a href="mailto:2175548220@qq.com">推荐使用邮箱联系</a>
                                 </div>
                                 <div class="pl-footer-widget-contact pl-email">
                                     <span>邮箱：</span>
@@ -383,8 +383,8 @@
                             </div>
                         </div>
                         <div class="col-12 site-filing-info" aria-label="备案信息">
-                            <span>工信部备案：备案号待补充</span>
-                            <span>网安备案：备案号待补充</span>
+                            <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">蜀ICP备2026025657号-1</a>
+                            <a href="https://beian.mps.gov.cn/#/query/webSearch?code=510900" target="_blank" rel="noopener noreferrer"><img class="site-filing-police-icon" src="/assets/img/beian.png" alt="公安网安备案">川公网安备 51090002000169号</a>
                         </div>
                     </div>
                 </div>
@@ -426,7 +426,7 @@ function finishIntro() {
 }
 
 onMounted(() => {
-  mountLegacyPage({ bodyClass: "homepage-comic-bg", title: "亿轨星途", scripts: ["/assets/js/jquery.min.js", "/assets/js/bootstrap.bundle.min.js", "/assets/js/swipper-bundle.min.js", "/assets/js/jquery.meanmenu.min.js", "/assets/js/wow.min.js", "/assets/js/jquery.nice-select.min.js", "/assets/js/jquery.scrollUp.min.js", "/assets/js/jquery.magnific-popup.min.js", "/assets/js/imagesloaded.pkgd.min.js", "/assets/js/isotope.pkgd.min.js", "/assets/js/odometer.min.js", "/assets/js/appear.min.js", "/assets/js/animated-headline.js", "/assets/js/back-to-top.min.js", "/assets/js/main.js", "/assets/js/blog-api.js?v=20261205-no-author-2", "/assets/js/featured-stories.js?v=20261205-no-author-2", "/assets/js/banner-character.js", "/assets/js/guestbook.js", "/assets/js/wordmark-effects.js", "/assets/js/comic-gallery.js"] })
+  mountLegacyPage({ bodyClass: "homepage-comic-bg", title: "亿轨星途", scripts: ["/assets/js/jquery.min.js", "/assets/js/bootstrap.bundle.min.js", "/assets/js/swipper-bundle.min.js", "/assets/js/jquery.meanmenu.min.js", "/assets/js/wow.min.js", "/assets/js/jquery.nice-select.min.js", "/assets/js/jquery.scrollUp.min.js", "/assets/js/jquery.magnific-popup.min.js", "/assets/js/imagesloaded.pkgd.min.js", "/assets/js/isotope.pkgd.min.js", "/assets/js/odometer.min.js", "/assets/js/appear.min.js", "/assets/js/animated-headline.js", "/assets/js/back-to-top.min.js", "/assets/js/main.js", "/assets/js/blog-api.js?v=20261205-article-date-1", "/assets/js/featured-stories.js?v=20261205-article-date-1", "/assets/js/banner-character.js", "/assets/js/guestbook.js", "/assets/js/wordmark-effects.js", "/assets/js/comic-gallery.js"] })
   refreshPublicStats()
   window.addEventListener('public-site-stats-updated', refreshPublicStats)
 })

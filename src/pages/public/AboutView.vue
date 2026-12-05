@@ -154,54 +154,6 @@
                                     </p>
                                 </div>
 
-                                <div class="pl-section about-cat-block mb-45 wow fadeInUp" data-wow-delay="0.2s">
-                                    <h3 class="pl-about-block-title mb-25">我在写什么</h3>
-                                    <div class="row">
-                                        <div class="col-sm-6 mb-20">
-                                            <a href="/blog?category=city" class="about-cat-card" data-tilt>
-                                                <span class="about-cat-icon"><i class="fal fa-city"></i></span>
-                                                <h4>城市漫游</h4>
-                                                <p>散步路线、街角观察，和城市里安静的地方。</p>
-                                            </a>
-                                        </div>
-                                        <div class="col-sm-6 mb-20">
-                                            <a href="/blog?category=reading" class="about-cat-card" data-tilt>
-                                                <span class="about-cat-icon"><i class="fal fa-book-open"></i></span>
-                                                <h4>阅读手记</h4>
-                                                <p>读过的书、划线的句子，和读完之后的想法。</p>
-                                            </a>
-                                        </div>
-                                        <div class="col-sm-6 mb-20">
-                                            <a href="/blog?category=daily" class="about-cat-card" data-tilt>
-                                                <span class="about-cat-icon"><i class="fal fa-mug-hot"></i></span>
-                                                <h4>日常片段</h4>
-                                                <p>生活里值得记住的小事，写给未来的自己。</p>
-                                            </a>
-                                        </div>
-                                        <div class="col-sm-6 mb-20">
-                                            <a href="/blog?category=essay" class="about-cat-card" data-tilt>
-                                                <span class="about-cat-icon"><i class="fal fa-pen-nib"></i></span>
-                                                <h4>随笔</h4>
-                                                <p>想慢慢讲清楚的念头，写作练习也在这里。</p>
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="pl-section about-reading-block mb-45 wow fadeInUp" data-wow-delay="0.3s">
-                                    <h3 class="pl-about-block-title mb-25">现在在读</h3>
-                                    <div class="about-reading-card">
-                                        <div class="about-reading-cover">
-                                            <img src="/assets/img/blog/blog-3.jpg" alt="正在读的书">
-                                        </div>
-                                        <div class="about-reading-info">
-                                            <h4>《散步去》</h4>
-                                            <p class="about-reading-author">谷口治郎 · 漫画</p>
-                                            <p>一个普通人在日常里散步的漫画。节奏很慢，适合在晚上读几页再睡。</p>
-                                        </div>
-                                    </div>
-                                </div>
-
                                 <div class="pl-section about-contact-block wow fadeInUp" data-wow-delay="0.4s">
                                     <h3 class="pl-about-block-title mb-25">找到我</h3>
                                     <p class="pl-section-text mb-15">
@@ -273,8 +225,8 @@
                                 </div>
                                 <div class="pl-footer-widget-contact mb-15 pl-phone">
                                     <span>联系：</span>
-                                    <a href="/contact">请通过留言联系</a>
-                                    <a href="/contact">欢迎来信交流</a>
+                                    <a href="/contact">可以通过留言与我联系</a>
+                                    <a href="mailto:2175548220@qq.com">推荐使用邮箱联系</a>
                                 </div>
                                 <div class="pl-footer-widget-contact pl-email">
                                     <span>邮箱：</span>
@@ -304,8 +256,8 @@
                             </div>
                         </div>
                         <div class="col-12 site-filing-info" aria-label="备案信息">
-                            <span>工信部备案：备案号待补充</span>
-                            <span>网安备案：备案号待补充</span>
+                            <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">蜀ICP备2026025657号-1</a>
+                            <a href="https://beian.mps.gov.cn/#/query/webSearch?code=510900" target="_blank" rel="noopener noreferrer"><img class="site-filing-police-icon" src="/assets/img/beian.png" alt="公安网安备案">川公网安备 51090002000169号</a>
                         </div>
                     </div>
                 </div>
@@ -331,5 +283,5 @@ import PublicSidebarContact from '@/components/PublicSidebarContact.vue'
 import SocialLinks from '@/components/SocialLinks.vue'
 import { mountLegacyPage } from '@/legacy/mountLegacyPage'
 
-onMounted(() => mountLegacyPage({ bodyClass: "interior-comic about-page", title: "亿轨星途", scripts: ["/assets/js/jquery.min.js", "/assets/js/bootstrap.bundle.min.js", "/assets/js/swipper-bundle.min.js", "/assets/js/jquery.meanmenu.min.js", "/assets/js/wow.min.js", "/assets/js/jquery.nice-select.min.js", "/assets/js/jquery.scrollUp.min.js", "/assets/js/jquery.magnific-popup.min.js", "/assets/js/imagesloaded.pkgd.min.js", "/assets/js/isotope.pkgd.min.js", "/assets/js/odometer.min.js", "/assets/js/appear.min.js", "/assets/js/animated-headline.js", "/assets/js/back-to-top.min.js", "/assets/js/vanilla-tilt.min.js", "/assets/js/main.js", "/assets/js/blog-api.js?v=20261205-no-author-2"] }))
+onMounted(() => mountLegacyPage({ bodyClass: "interior-comic about-page", title: "亿轨星途", scripts: ["/assets/js/jquery.min.js", "/assets/js/bootstrap.bundle.min.js", "/assets/js/swipper-bundle.min.js", "/assets/js/jquery.meanmenu.min.js", "/assets/js/wow.min.js", "/assets/js/jquery.nice-select.min.js", "/assets/js/jquery.scrollUp.min.js", "/assets/js/jquery.magnific-popup.min.js", "/assets/js/imagesloaded.pkgd.min.js", "/assets/js/isotope.pkgd.min.js", "/assets/js/odometer.min.js", "/assets/js/appear.min.js", "/assets/js/animated-headline.js", "/assets/js/back-to-top.min.js", "/assets/js/vanilla-tilt.min.js", "/assets/js/main.js", "/assets/js/blog-api.js?v=20261205-article-date-1"] }))
 </script>

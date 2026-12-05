@@ -109,7 +109,7 @@
     const meta = document.createElement('div');
     meta.className = 'pl-blog-item-content-meta mb-10';
     const date = document.createElement('span');
-    date.textContent = `${post.date} · ${post.category}`;
+    date.textContent = `${formatArticleDate(post.date)} · ${post.category}`;
     meta.append(date);
 
     const heading = document.createElement('h4');
@@ -139,7 +139,7 @@
     const meta = document.createElement('div');
     meta.className = 'pl-blog-box-content-meta mb-10';
     const date = document.createElement('span');
-    date.textContent = post.date;
+    date.textContent = formatArticleDate(post.date);
     const category = document.createElement('span');
     category.textContent = post.category;
     meta.append(date, category);
@@ -228,6 +228,15 @@
     if (!Number.isNaN(parsed)) return parsed;
     const match = String(value || '').match(/(\d{4})\D+(\d{1,2})(?:\D+(\d{1,2}))?/);
     return match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3] || 1)).getTime() : 0;
+  }
+
+  function formatArticleDate(value) {
+    const date = new Date(value || '');
+    if (Number.isNaN(date.getTime())) return String(value || '');
+    return new Intl.DateTimeFormat('zh-CN', {
+      timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    }).format(date).replaceAll('/', '-').replace(',', '');
   }
 
   function postCategorySlug(post) {
@@ -578,7 +587,7 @@
         title.append(titleLink);
         const date = document.createElement('span');
         date.className = 'pl-blog-info-date';
-        date.textContent = post.date ? new Date(post.date).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long' }) : '';
+        date.textContent = formatArticleDate(post.date);
         const category = document.createElement('span');
         category.className = 'pl-blog-info-category';
         category.textContent = post.category || '';
@@ -626,7 +635,7 @@
         link.textContent = post.title;
         heading.append(link);
         const date = document.createElement('span');
-        date.textContent = post.date ? new Date(post.date).toLocaleDateString('zh-CN') : '';
+        date.textContent = formatArticleDate(post.date);
         info.append(heading, date);
         item.append(info);
         return item;

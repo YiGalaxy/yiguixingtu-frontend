@@ -16,13 +16,22 @@
     return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
   }
 
+  function formatArticleDate(value) {
+    const date = new Date(value || '');
+    if (Number.isNaN(date.getTime())) return String(value || '');
+    return new Intl.DateTimeFormat('zh-CN', {
+      timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    }).format(date).replaceAll('/', '-').replace(',', '');
+  }
+
   function articleHref(post) {
     return `blog-details.html?slug=${encodeURIComponent(post.slug || '')}`;
   }
 
   function renderCard(post, index) {
     const href = articleHref(post);
-    const date = String(post.date || '').replaceAll('-', '.').slice(0, 10);
+    const date = formatArticleDate(post.date);
     const image = post.image || '';
     const panelNumber = String(index + 1).padStart(2, '0');
     return `<article class="featured-story-card panel-${index + 1}" data-reveal style="--reveal-index: ${index}">

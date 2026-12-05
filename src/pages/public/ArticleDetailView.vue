@@ -246,8 +246,8 @@
                                 </div>
                                 <div class="pl-footer-widget-contact mb-15 pl-phone">
                                     <span>联系：</span>
-                                    <a href="/contact">请通过留言联系</a>
-                                    <a href="/contact">欢迎来信交流</a>
+                                    <a href="/contact">可以通过留言与我联系</a>
+                                    <a href="mailto:2175548220@qq.com">推荐使用邮箱联系</a>
                                 </div>
                                 <div class="pl-footer-widget-contact pl-email">
                                     <span>邮筱：</span>
@@ -277,8 +277,8 @@
                             </div>
                         </div>
                         <div class="col-12 site-filing-info" aria-label="备案信息">
-                            <span>工信部备案：备案号待补充</span>
-                            <span>网安备案：备案号待补充</span>
+                            <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">蜀ICP备2026025657号-1</a>
+                            <a href="https://beian.mps.gov.cn/#/query/webSearch?code=510900" target="_blank" rel="noopener noreferrer"><img class="site-filing-police-icon" src="/assets/img/beian.png" alt="公安网安备案">川公网安备 51090002000169号</a>
                         </div>
                     </div>
                 </div>
@@ -335,7 +335,10 @@ let headingObserver: IntersectionObserver | undefined
 function formatDate(value?: string) {
   if (!value) return '尚未发布'
   const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' }).format(date)
+  return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat('zh-CN', {
+    timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).format(date).replaceAll('/', '-').replace(',', '')
 }
 
 function makeHeadingId(text: string) {
