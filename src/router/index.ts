@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { recordPublicPageView } from '@/services/api/publicApi'
 import { getCurrentAdmin } from '@/services/api/adminApi'
 import { ApiError } from '@/services/api/client'
 import { notifyAdmin } from '@/features/admin/feedback'
@@ -36,7 +37,14 @@ const routes = [
 
 const router = createRouter({ history: createWebHistory(), routes, scrollBehavior: () => ({ top: 0 }) })
 
-router.afterEach((to) => { document.title = String(to.meta.title || '亿轨星途') })
+router.afterEach((to) => {
+  document.title = String(to.meta.title || '亿轨星途')
+  if (!to.path.startsWith('/admin')) {
+    void recordPublicPageView()
+      .then(() => window.dispatchEvent(new Event('public-site-stats-updated')))
+      .catch(() => undefined)
+  }
+})
 
 router.beforeEach(async (to) => {
   if (!to.meta.requiresAdmin && to.name !== 'admin-login') return true

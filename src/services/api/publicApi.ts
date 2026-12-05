@@ -9,6 +9,13 @@ export interface Category {
   enabled: boolean
 }
 
+export interface PublicSiteStats {
+  publishedArticles: number
+  categoryCount: number
+  notes: number
+  pageViews: number
+}
+
 export interface PublicPost {
   slug: string
   title: string
@@ -186,6 +193,14 @@ export interface PublicMessageWrite {
 
 export function getSite(): Promise<SiteConfig> {
   return apiRequest<SiteConfig>('/api/site')
+}
+
+export function getPublicSiteStats(): Promise<PublicSiteStats> {
+  return apiRequest<PublicSiteStats>('/api/site/stats')
+}
+
+export function recordPublicPageView(): Promise<void> {
+  return apiRequest<void>('/api/site/stats/views', { method: 'POST' })
 }
 
 export function submitPublicMessage(message: PublicMessageWrite): Promise<SubmissionResult> {

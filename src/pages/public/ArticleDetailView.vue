@@ -108,88 +108,94 @@
 
             <!-- blog details area start -->
 
-            <section class="pl-blog-details-area pt-120 pb-50">
+            <section class="pl-blog-details-area pt-120 pb-50 article-detail-shell">
                 <div class="container">
-                    <div class="row">
-                        <div class="col-xl-8 col-lg-8">
-                            <div class="pl-blog-details-wrapper mb-65">
-                                <div class="pl-blog-details-img w_img wow fadeInUp" data-wow-delay="0.1s" id="api-post-image">
-
+                    <div class="article-detail-layout" :class="{ 'is-sidebar-collapsed': !sidebarOpen }">
+                        <article class="article-reading-main">
+                            <p v-if="loading" class="article-loading" role="status">正在载入文章…</p>
+                            <p v-else-if="loadError" class="article-loading" role="alert">{{ loadError }}</p>
+                            <template v-else-if="post">
+                                <div v-if="post.coverUrl" class="pl-blog-details-img article-detail-cover">
+                                    <img :src="post.coverUrl" :alt="post.title" fetchpriority="high">
                                 </div>
-                                <div class="pl-blog-details-content">
-                                    <div class="pl-blog-details-content-meta mb-10 wow fadeInUp" data-wow-delay="0.1s" id="api-post-meta">
-                                        <a href="/blog"><img src="/assets/img/blog/author.jpg" alt="img"> 林屿</a>
-                                        <span><i class="fal fa-calendar-alt"></i> 2026年11月26日</span>
-                                        <span><i class="fal fa-comments-alt"></i> 6 分钟阅读</span>
-                                    </div>
-                                    <h3 class="pl-blog-details-content-title mb-20 wow fadeInUp" data-wow-delay="0.1s" id="api-post-title">
-                                        在城市里，留一块慢下来的地方
-                                    </h3>
-                                    <div class="pl-blog-details-content-text mb-35" id="api-post-paragraphs"></div>
-                                    <div class="pl-blog-quote mb-35 wow fadeInUp" data-wow-delay="0.1s">
-                                        <span class="pl-blog-quote-icon mb-25"><i class="fal fa-quote-left"></i></span>
-                                        <p class="pl-blog-quote-text mb-20" id="api-post-quote">
-                                            后来我发现，慢下来不是要逃开日常，而是重新看见正在发生的事。
-                                        </p>
-                                        <span class="pl-blog-quote-author">林屿</span>
-                                    </div>
-                                    <div class="pl-blog-details-tag wow fadeInUp" data-wow-delay="0.1s">
-                                        <h6 class="pl-blog-details-tag-title mb-sm-0">文章标签：</h6>
-                                        <div class="pl-blog-details-tag-list">
-                                            <a href="/blog">写作练习</a>
-                                            <a href="/blog">网页</a>
-                                            <a href="/blog">生活</a>
+                                <div class="pl-blog-details-wrapper mb-65">
+                                    <div class="pl-blog-details-content">
+                                        <div class="pl-blog-details-content-meta article-detail-meta">
+                                            <span><i class="fal fa-calendar-alt" aria-hidden="true"></i>{{ formatDate(post.publishedAt) }}</span>
+                                            <span><i class="fal fa-clock" aria-hidden="true"></i>{{ post.readMinutes }} 分钟阅读</span>
+                                            <a :href="`/blog?category=${encodeURIComponent(post.categorySlug || '')}`">{{ post.category }}</a>
+                                        </div>
+                                        <h1 class="pl-blog-details-content-title article-detail-title">{{ post.title }}</h1>
+                                        <div ref="markdownRoot" class="article-markdown"><MarkdownContent :markdown="post.bodyMarkdown" /></div>
+                                        <blockquote v-if="post.quote" class="pl-blog-quote article-detail-quote">
+                                            <p class="pl-blog-quote-text">{{ post.quote }}</p>
+                                        </blockquote>
+                                        <div v-if="post.tags.length" class="pl-blog-details-tag article-detail-tags">
+                                            <h2 class="pl-blog-details-tag-title">文章标签</h2>
+                                            <div class="pl-blog-details-tag-list">
+                                                <a v-for="tag in post.tags" :key="tag" :href="`/blog?q=${encodeURIComponent(tag)}`">{{ tag }}</a>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="blog-details-comments-wrap mb-65">
-                                <h5 class="blog-details-comments-title">评论</h5>
-                                <div class="pl-comments-box-wrap" id="api-post-comments">
-                                </div>
-                            </div>
-                            <div class="blog-replay-form mb-70">
-                                <h4 class="blog-details-comments-title mb-45">留下评论</h4>
-                                <form action="#" id="api-comment-form">
-                                    <div class="row">
-                                        <div class="col-12">
-                                            <input type="text" name="name" id="name" placeholder="你的称呼" required maxlength="40">
-                                        </div>
-                                        <div class="col-12">
-                                            <input type="email" name="email" id="email" placeholder="邮箱（选填）">
-                                        </div>
-                                        <div class="col-12">
-                                            <textarea name="comments" id="comments" cols="30" rows="10" placeholder="写下你的评论……" required maxlength="1200"></textarea>
-                                        </div>
-                                        <div class="col-12">
-                                            <button type="submit" class="pl-theme-btn">发表评论</button>
-                                        </div>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                        <div class="col-xl-4 col-lg-4">
-                            <div class="pl-blog-sidebar ml-50">
-                                <div class="pl-blog-widget mb-45 wow fadeInUp" data-wow-delay="0.1s">
-                                    <form action="#" class="pl-blog-widget-search">
-                                        <input type="text" placeholder="Search">
-                                        <button type="submit"><i class="fal fa-search"></i></button>
+                                <section class="blog-details-comments-wrap mb-65 article-comments">
+                                    <h2 class="blog-details-comments-title">评论 <span>{{ comments.length }}</span></h2>
+                                    <p v-if="commentsLoading" class="article-muted">正在载入评论…</p>
+                                    <p v-else-if="commentsError" class="article-muted">{{ commentsError }}</p>
+                                    <p v-else-if="!comments.length" class="article-muted">还没有评论，欢迎写下第一条。</p>
+                                    <article v-for="comment in comments" :key="comment.id" class="article-comment">
+                                        <div class="article-comment-meta"><strong>{{ comment.name }}</strong><time>{{ formatDate(comment.createdAt) }}</time></div>
+                                        <p>{{ comment.body }}</p>
+                                    </article>
+                                </section>
+                                <section class="blog-replay-form mb-70 article-comment-form">
+                                    <h2 class="blog-details-comments-title">留下评论</h2>
+                                    <form @submit.prevent="sendComment">
+                                        <label>你的称呼<input v-model="commentName" type="text" maxlength="40" required></label>
+                                        <label>邮箱（选填）<input v-model="commentEmail" type="email" maxlength="200"></label>
+                                        <label>写下你的评论<textarea v-model="commentBody" rows="5" maxlength="1200" required></textarea></label>
+                                        <p v-if="commentStatus" class="article-muted" role="status">{{ commentStatus }}</p>
+                                        <button type="submit" class="pl-theme-btn" :disabled="commentSubmitting">{{ commentSubmitting ? '正在发送…' : '发表评论' }}</button>
                                     </form>
+                                </section>
+                            </template>
+                        </article>
+
+                        <aside class="article-side-drawer" :class="{ 'is-open': sidebarOpen }" aria-label="文章侧栏">
+                            <button v-if="!sidebarOpen" type="button" class="article-drawer-rail" aria-label="展开文章侧栏" @click="sidebarOpen = true">
+                                <span>文章导航</span>
+                            </button>
+                            <template v-if="sidebarOpen">
+                                <header class="article-drawer-header">
+                                    <div class="article-drawer-tabs" role="tablist" aria-label="侧栏内容">
+                                        <button type="button" role="tab" :aria-selected="sidebarTab === 'toc'" @click="sidebarTab = 'toc'">文章目录</button>
+                                        <button type="button" role="tab" :aria-selected="sidebarTab === 'more'" @click="sidebarTab = 'more'">更多内容</button>
+                                    </div>
+                                    <button type="button" class="article-drawer-close" aria-label="收起文章侧栏" title="收起侧栏，展开阅读区域" @click="sidebarOpen = false">收起</button>
+                                </header>
+                                <nav v-if="sidebarTab === 'toc'" class="article-toc" aria-label="文章目录">
+                                    <p v-if="!tocItems.length" class="article-muted">这篇文章没有小标题。</p>
+                                    <a v-for="item in tocItems" :key="item.id" :href="`#${item.id}`" :class="[`level-${item.level}`, { 'is-current': activeHeading === item.id }]" @click.prevent="jumpToHeading(item.id)">{{ item.text }}</a>
+                                </nav>
+                                <div v-else class="article-side-content">
+                                    <form class="article-side-search" role="search" @submit.prevent="searchArticles">
+                                        <input v-model="searchText" type="search" placeholder="搜索文章" aria-label="搜索文章">
+                                        <button type="submit" aria-label="开始搜索"><i class="fal fa-search" aria-hidden="true"></i></button>
+                                    </form>
+                                    <section class="article-side-section">
+                                        <h2>最近文章</h2>
+                                        <a v-for="related in relatedPosts" :key="related.slug" class="article-related-post" :href="`/blog/${related.slug}`">
+                                            <img v-if="related.coverUrl" :src="related.coverUrl" :alt="''" loading="lazy">
+                                            <span>{{ related.title }}</span>
+                                        </a>
+                                    </section>
+                                    <section class="article-side-section">
+                                        <h2>文章分类</h2>
+                                        <a v-for="category in categories" :key="category.id" :href="`/blog?category=${encodeURIComponent(category.slug)}`">{{ category.name }}</a>
+                                    </section>
                                 </div>
-                                <div class="pl-blog-widget mb-45 wow fadeInUp" data-wow-delay="0.3s">
-                                    <h5 class="pl-blog-widget-title mb-30 pb-10">最近常读</h5>
-                                    <div class="pl-blog-widget-post-list" data-related-posts></div>
-                                </div>
-                                <div class="pl-blog-widget mb-45 wow fadeInUp" data-wow-delay="0.5s">
-                                    <h5 class="pl-blog-widget-title mb-20 pb-10">文章分类</h5>
-                                    <div class="pl-blog-widget-category" data-post-categories></div>
-                                </div>
-                                <div class="pl-blog-widget mb-45 wow fadeInUp" data-wow-delay="0.7s">
-                                    <h5 class="pl-blog-widget-title mb-30 pb-10">文章标签</h5>
-                                    <div class="pl-blog-widget-tag" data-post-tags></div>
-                                </div>
-                            </div>
-                        </div>
+                            </template>
+                        </aside>
                     </div>
                 </div>
             </section>
@@ -284,9 +290,139 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import MarkdownContent from '@/components/MarkdownContent.vue'
 import PublicSidebarContact from '@/components/PublicSidebarContact.vue'
+import { getCategories, getComments, getPost, getPosts, submitComment, type Category, type PostDetail, type PublicComment, type PublicPost } from '@/services/api/publicApi'
 import { mountLegacyPage } from '@/legacy/mountLegacyPage'
 
-onMounted(() => mountLegacyPage({ bodyClass: "interior-comic blog-detail-page", title: "亿轨星途", scripts: ["/assets/js/jquery.min.js", "/assets/js/bootstrap.bundle.min.js", "/assets/js/swipper-bundle.min.js", "/assets/js/jquery.meanmenu.min.js", "/assets/js/wow.min.js", "/assets/js/jquery.nice-select.min.js", "/assets/js/jquery.scrollUp.min.js", "/assets/js/jquery.magnific-popup.min.js", "/assets/js/imagesloaded.pkgd.min.js", "/assets/js/isotope.pkgd.min.js", "/assets/js/odometer.min.js", "/assets/js/appear.min.js", "/assets/js/animated-headline.js", "/assets/js/back-to-top.min.js", "/assets/js/vanilla-tilt.min.js", "/assets/js/main.js", "/assets/js/blog-api.js"] }))
+interface TocItem { id: string; text: string; level: number }
+
+const route = useRoute()
+const router = useRouter()
+const slug = computed(() => String(route.params.slug || route.query.slug || ''))
+const post = ref<PostDetail | null>(null)
+const categories = ref<Category[]>([])
+const relatedPosts = ref<PublicPost[]>([])
+const comments = ref<PublicComment[]>([])
+const commentsError = ref('')
+const tocItems = ref<TocItem[]>([])
+const activeHeading = ref('')
+const markdownRoot = ref<HTMLElement | null>(null)
+const loading = ref(true)
+const loadError = ref('')
+const commentsLoading = ref(false)
+const sidebarOpen = ref(true)
+const sidebarTab = ref<'toc' | 'more'>('toc')
+const searchText = ref('')
+const commentName = ref('')
+const commentEmail = ref('')
+const commentBody = ref('')
+const commentStatus = ref('')
+const commentSubmitting = ref(false)
+let headingObserver: IntersectionObserver | undefined
+
+function formatDate(value?: string) {
+  if (!value) return '尚未发布'
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' }).format(date)
+}
+
+function makeHeadingId(text: string) {
+  return text.toLocaleLowerCase().trim().replace(/[^\w\u3400-\u9fff]+/g, '-').replace(/^-|-$/g, '') || 'section'
+}
+
+async function buildToc() {
+  await nextTick()
+  headingObserver?.disconnect()
+  const headings = Array.from(markdownRoot.value?.querySelectorAll<HTMLElement>('h2, h3, h4') || [])
+  const used = new Map<string, number>()
+  tocItems.value = headings.map((heading) => {
+    const base = makeHeadingId(heading.textContent || '')
+    const count = used.get(base) || 0
+    used.set(base, count + 1)
+    const id = count ? `${base}-${count + 1}` : base
+    heading.id = id
+    return { id, text: heading.textContent?.trim() || '未命名章节', level: Number(heading.tagName.slice(1)) }
+  })
+  activeHeading.value = tocItems.value[0]?.id || ''
+  if ('IntersectionObserver' in window && headings.length) {
+    headingObserver = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
+      if (visible?.target instanceof HTMLElement) activeHeading.value = visible.target.id
+    }, { rootMargin: '-12% 0px -76% 0px' })
+    headings.forEach((heading) => headingObserver?.observe(heading))
+  }
+}
+
+async function loadPost(postSlug: string) {
+  loading.value = true
+  loadError.value = ''
+  post.value = null
+  comments.value = []
+  commentsError.value = ''
+  if (!postSlug) {
+    loadError.value = '文章链接无效。'
+    loading.value = false
+    return
+  }
+  try {
+    const detail = await getPost(postSlug)
+    post.value = detail
+    document.title = `${detail.title} · 亿轨星途`
+    await buildToc()
+    commentsLoading.value = true
+    try {
+      const page = await getComments(postSlug)
+      comments.value = page.items
+    } catch {
+      commentsError.value = '评论暂时无法载入，请稍后重试。'
+    } finally {
+      commentsLoading.value = false
+    }
+    const [categoryList, postPage] = await Promise.all([
+      getCategories().catch(() => []),
+      getPosts({ page: 1, size: 8, sort: 'newest' }).catch(() => null),
+    ])
+    categories.value = categoryList
+    relatedPosts.value = postPage?.items.filter((item) => item.slug !== detail.slug).slice(0, 5) || []
+  } catch (error) {
+    loadError.value = error instanceof Error ? error.message : '文章暂时无法读取，请稍后重试。'
+  } finally {
+    loading.value = false
+  }
+}
+
+function jumpToHeading(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' })
+  activeHeading.value = id
+  history.replaceState(null, '', `${location.pathname}${location.search}#${encodeURIComponent(id)}`)
+}
+
+function searchArticles() {
+  const query = searchText.value.trim()
+  void router.push({ path: '/blog', query: query ? { q: query } : {} })
+}
+
+async function sendComment() {
+  if (!post.value || commentSubmitting.value) return
+  commentSubmitting.value = true
+  commentStatus.value = ''
+  try {
+    await submitComment(post.value.slug, { name: commentName.value.trim(), email: commentEmail.value.trim() || undefined, body: commentBody.value.trim() })
+    commentName.value = ''
+    commentEmail.value = ''
+    commentBody.value = ''
+    commentStatus.value = '评论已提交，审核通过后会显示。'
+  } catch (error) {
+    commentStatus.value = error instanceof Error ? error.message : '评论发送失败，请稍后重试。'
+  } finally {
+    commentSubmitting.value = false
+  }
+}
+
+watch(slug, (value) => { void loadPost(value) }, { immediate: true })
+onMounted(() => mountLegacyPage({ bodyClass: 'interior-comic blog-detail-page', title: '亿轨星途', scripts: ['/assets/js/jquery.min.js', '/assets/js/bootstrap.bundle.min.js', '/assets/js/swipper-bundle.min.js', '/assets/js/jquery.meanmenu.min.js', '/assets/js/wow.min.js', '/assets/js/jquery.nice-select.min.js', '/assets/js/jquery.scrollUp.min.js', '/assets/js/jquery.magnific-popup.min.js', '/assets/js/imagesloaded.pkgd.min.js', '/assets/js/isotope.pkgd.min.js', '/assets/js/odometer.min.js', '/assets/js/appear.min.js', '/assets/js/animated-headline.js', '/assets/js/back-to-top.min.js', '/assets/js/vanilla-tilt.min.js', '/assets/js/main.js'] }))
+onBeforeUnmount(() => headingObserver?.disconnect())
 </script>

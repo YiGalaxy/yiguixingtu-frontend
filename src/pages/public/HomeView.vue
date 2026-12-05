@@ -248,7 +248,7 @@
                                       <i class="fal fa-user-friends"></i>
                                 </div>
                                 <div class="pl-counter-item-content">
-                                    <h5 class="pl-counter-item-count"><span class="odometer" data-count="14">00</span>+</h5>
+                                    <h5 class="pl-counter-item-count"><span>{{ publicStats?.publishedArticles ?? '—' }}</span></h5>
                                     <span class="pl-counter-item-label">文章</span>
                                 </div>
                             </div>
@@ -259,7 +259,7 @@
                                     <i class="fal fa-comment-smile"></i>
                                 </div>
                                 <div class="pl-counter-item-content">
-                                    <h5 class="pl-counter-item-count"><span class="odometer" data-count="221">00</span>+</h5>
+                                    <h5 class="pl-counter-item-count"><span>{{ publicStats?.categoryCount ?? '—' }}</span></h5>
                                     <span class="pl-counter-item-label">分类</span>
                                 </div>
                             </div>
@@ -270,7 +270,7 @@
                                     <i class="fal fa-file-alt"></i>
                                 </div>
                                 <div class="pl-counter-item-content">
-                                    <h5 class="pl-counter-item-count"><span class="odometer" data-count="24">00</span>+</h5>
+                                    <h5 class="pl-counter-item-count"><span>{{ publicStats?.notes ?? '—' }}</span></h5>
                                     <span class="pl-counter-item-label">随笔</span>
                                 </div>
                             </div>
@@ -281,7 +281,7 @@
                                     <i class="fal fa-medal"></i>
                                 </div>
                                 <div class="pl-counter-item-content">
-                                    <h5 class="pl-counter-item-count"><span class="odometer" data-count="15">00</span></h5>
+                                    <h5 class="pl-counter-item-count"><span>{{ publicStats?.pageViews ?? '—' }}</span></h5>
                                     <span class="pl-counter-item-label">浏览量</span>
                                 </div>
                             </div>
@@ -405,20 +405,30 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import PublicSidebarContact from '@/components/PublicSidebarContact.vue'
 import HomeIntro from '@/components/intro/HomeIntro.vue'
 import { rememberHomeIntro, shouldPlayHomeIntro } from '@/components/intro/homeIntroVisit'
 import SocialLinks from '@/components/SocialLinks.vue'
 import { mountLegacyPage } from '@/legacy/mountLegacyPage'
+import { getPublicSiteStats, type PublicSiteStats } from '@/services/api/publicApi'
 
 const introPreview = new URLSearchParams(window.location.search).get('intro') === 'preview'
 const introVisible = ref(introPreview || shouldPlayHomeIntro())
+const publicStats = ref<PublicSiteStats | null>(null)
+const refreshPublicStats = () => {
+  void getPublicSiteStats().then((stats) => { publicStats.value = stats }).catch((error) => console.error('站点统计加载失败', error))
+}
 
 function finishIntro() {
   if (!introPreview) rememberHomeIntro()
   introVisible.value = false
 }
 
-onMounted(() => mountLegacyPage({ bodyClass: "homepage-comic-bg", title: "亿轨星途", scripts: ["/assets/js/jquery.min.js", "/assets/js/bootstrap.bundle.min.js", "/assets/js/swipper-bundle.min.js", "/assets/js/jquery.meanmenu.min.js", "/assets/js/wow.min.js", "/assets/js/jquery.nice-select.min.js", "/assets/js/jquery.scrollUp.min.js", "/assets/js/jquery.magnific-popup.min.js", "/assets/js/imagesloaded.pkgd.min.js", "/assets/js/isotope.pkgd.min.js", "/assets/js/odometer.min.js", "/assets/js/appear.min.js", "/assets/js/animated-headline.js", "/assets/js/back-to-top.min.js", "/assets/js/vanilla-tilt.min.js", "/assets/js/main.js", "/assets/js/blog-api.js", "/assets/js/featured-stories.js", "/assets/js/banner-character.js", "/assets/js/guestbook.js", "/assets/js/wordmark-effects.js", "/assets/js/comic-gallery.js"] }))
+onMounted(() => {
+  mountLegacyPage({ bodyClass: "homepage-comic-bg", title: "亿轨星途", scripts: ["/assets/js/jquery.min.js", "/assets/js/bootstrap.bundle.min.js", "/assets/js/swipper-bundle.min.js", "/assets/js/jquery.meanmenu.min.js", "/assets/js/wow.min.js", "/assets/js/jquery.nice-select.min.js", "/assets/js/jquery.scrollUp.min.js", "/assets/js/jquery.magnific-popup.min.js", "/assets/js/imagesloaded.pkgd.min.js", "/assets/js/isotope.pkgd.min.js", "/assets/js/odometer.min.js", "/assets/js/appear.min.js", "/assets/js/animated-headline.js", "/assets/js/back-to-top.min.js", "/assets/js/main.js", "/assets/js/blog-api.js", "/assets/js/featured-stories.js", "/assets/js/banner-character.js", "/assets/js/guestbook.js", "/assets/js/wordmark-effects.js", "/assets/js/comic-gallery.js"] })
+  refreshPublicStats()
+  window.addEventListener('public-site-stats-updated', refreshPublicStats)
+})
+onBeforeUnmount(() => window.removeEventListener('public-site-stats-updated', refreshPublicStats))
 </script>
