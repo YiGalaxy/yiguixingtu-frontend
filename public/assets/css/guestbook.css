@@ -42,6 +42,9 @@
   color: #aaa;
 }
 
+.guestbook-counter-area .home-essay-link { text-decoration: none; }
+.guestbook-counter-area .home-essay-link:hover { color: #fff; text-decoration: underline; }
+
 .guestbook-counter-area .pl-counter-item-icon i {
   color: #d5d5d5;
   background: none;
@@ -57,14 +60,7 @@
   row-gap: 28px;
 }
 
-.guestbook-comments .row.no-home-testimonials {
-  justify-content: center;
-}
-
-.guestbook-comments .row.no-home-testimonials > [data-home-testimonial-assistant] {
-  flex: 0 0 100%;
-  max-width: 100%;
-}
+.guestbook-comments[hidden] { display: none !important; }
 
 .guestbook-comments-heading {
   padding-bottom: 22px !important;

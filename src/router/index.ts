@@ -8,6 +8,8 @@ import { queryClient } from '@/services/queryClient'
 const routes = [
   { path: '/', name: 'home', component: () => import('@/pages/public/HomeView.vue'), meta: { title: '亿轨星途' } },
   { path: '/blog', name: 'blog', component: () => import('@/pages/public/BlogListView.vue'), meta: { title: '亿轨星途' } },
+  { path: '/essays', redirect: { name: 'blog', query: { category: 'essay' } } },
+  { path: '/essays.html', redirect: { name: 'blog', query: { category: 'essay' } } },
   { path: '/blog/:slug', name: 'article', component: () => import('@/pages/public/ArticleDetailView.vue'), meta: { title: '亿轨星途' } },
   { path: '/blog-details.html', name: 'legacy-article', component: () => import('@/pages/public/ArticleDetailView.vue'), meta: { title: '亿轨星途' } },
   { path: '/blog-grid.html', redirect: '/blog' },

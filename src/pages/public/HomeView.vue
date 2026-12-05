@@ -172,10 +172,10 @@
             <!-- portfolio area end -->
 
             <!-- testimonial area start -->
-            <section class="pl-testimonial-area guestbook-comments">
+            <section class="pl-testimonial-area guestbook-comments" hidden>
                 <div class="container">
-                    <div class="row align-items-center" data-home-testimonial-layout>
-                        <div class="col-lg-7" data-home-testimonial-column>
+                    <div class="row align-items-center">
+                        <div class="col-lg-7">
                             <div class="pl-section guestbook-comments-heading pb-35 wow fadeInUp" data-wow-delay="0.1s">
                                 <h2 class="pl-section-title mb-20">留言</h2>
                             </div>
@@ -184,7 +184,7 @@
                                 <div class="swiper-pagination bz-testimonial-pagination"></div>
                             </div>
                         </div>
-                        <div class="col-lg-5" data-home-testimonial-assistant>
+                        <div class="col-lg-5">
                             <aside class="guestbook-assistant" data-guestbook-assistant data-state="idle" aria-label="访客留言秘书">
                                 <div class="guestbook-assistant-bubble" data-assistant-bubble aria-live="polite">
                                     <img src="/assets/img/guestbook-generated/bubble/guestbook-bubble.png" alt="">
@@ -254,7 +254,7 @@
                                 </div>
                                 <div class="pl-counter-item-content">
                                     <h5 class="pl-counter-item-count"><span>{{ publicStats?.notes ?? '—' }}</span></h5>
-                                    <span class="pl-counter-item-label">随笔</span>
+                                    <a class="pl-counter-item-label home-essay-link" href="/essays">随笔</a>
                                 </div>
                             </div>
                         </div>
