@@ -16,8 +16,7 @@
 
   function normalizePost(post) {
     return { ...post, image: post.coverUrl || post.image || '', date: post.publishedAt || post.date || '',
-      category_slug: post.categorySlug || post.category_slug || '',
-      author: post.authorName || post.author || '林屿' };
+      category_slug: post.categorySlug || post.category_slug || '' };
   }
 
   async function request(path, options = {}) {
@@ -249,7 +248,7 @@
     return posts.filter((post) => {
       if (category && postCategorySlug(post) !== category) return false;
       if (!keyword) return true;
-      return [post.title, post.excerpt, post.category, post.author, ...(post.tags || [])]
+      return [post.title, post.excerpt, post.category, ...(post.tags || [])]
         .some((value) => String(value || '').toLocaleLowerCase().includes(keyword));
     }).sort((a, b) => {
       switch (filters.sort) {
@@ -580,10 +579,10 @@
         const date = document.createElement('span');
         date.className = 'pl-blog-info-date';
         date.textContent = post.date ? new Date(post.date).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long' }) : '';
-        const author = document.createElement('span');
-        author.className = 'pl-blog-info-admin';
-        author.textContent = post.author;
-        info.append(title, date, author);
+        const category = document.createElement('span');
+        category.className = 'pl-blog-info-category';
+        category.textContent = post.category || '';
+        info.append(title, date, category);
         item.append(info);
         return item;
       }));

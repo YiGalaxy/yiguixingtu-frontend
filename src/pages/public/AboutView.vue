@@ -116,18 +116,12 @@
                                 </div>
                                 <div class="pl-about-personal-content">
                                     <div class="pl-about-personal-name mb-35">
-                                        <h3 class="pl-about-personal-name-title">林屿</h3>
-                                        <span>读者留言</span>
+                                        <h3 class="pl-about-personal-name-title">周亿</h3>
                                     </div>
                                     <SocialLinks class="pl-about-personal-social mb-40" />
                                     <div class="pl-about-personal-info">
                                         <h3 class="pl-about-personal-info-title">个人信息</h3>
                                         <table class="pl-about-personal-info-table">
-                                            <tr>
-                                                <th>名字</th>
-                                                <th class="table-space">:</th>
-                                                <td>林屿</td>
-                                            </tr>
                                             <tr>
                                                 <th>年龄</th>
                                                 <th class="table-space">:</th>
@@ -141,7 +135,7 @@
                                             <tr>
                                                 <th>兴趣</th>
                                                 <th class="table-space">:</th>
-                                                <td>阅读与写作</td>
+                                                <td>游戏、程序开发与写作</td>
                                             </tr>
                                         </table>
                                     </div>
@@ -152,9 +146,6 @@
                             <div class="pl-about-content ml-50 wow fadeInUp" data-wow-delay="0.3s">
                                 <div class="pl-section pb-40">
                                     <span class="pl-section-subtitle">关于我</span>
-                                    <h2 class="pl-section-title mb-20">
-                                        你好，我是林屿
-                                    </h2>
                                     <p class="pl-section-text mb-25">
                                         我喜欢读书，也喜欢在城市里散步。这个博客用来收集读过的句子、生活里细小的发现，还有那些想慢慢讲清楚的念头。希望你在这里读得自在。
                                     </p>
@@ -340,5 +331,5 @@ import PublicSidebarContact from '@/components/PublicSidebarContact.vue'
 import SocialLinks from '@/components/SocialLinks.vue'
 import { mountLegacyPage } from '@/legacy/mountLegacyPage'
 
-onMounted(() => mountLegacyPage({ bodyClass: "interior-comic about-page", title: "亿轨星途", scripts: ["/assets/js/jquery.min.js", "/assets/js/bootstrap.bundle.min.js", "/assets/js/swipper-bundle.min.js", "/assets/js/jquery.meanmenu.min.js", "/assets/js/wow.min.js", "/assets/js/jquery.nice-select.min.js", "/assets/js/jquery.scrollUp.min.js", "/assets/js/jquery.magnific-popup.min.js", "/assets/js/imagesloaded.pkgd.min.js", "/assets/js/isotope.pkgd.min.js", "/assets/js/odometer.min.js", "/assets/js/appear.min.js", "/assets/js/animated-headline.js", "/assets/js/back-to-top.min.js", "/assets/js/vanilla-tilt.min.js", "/assets/js/main.js", "/assets/js/blog-api.js"] }))
+onMounted(() => mountLegacyPage({ bodyClass: "interior-comic about-page", title: "亿轨星途", scripts: ["/assets/js/jquery.min.js", "/assets/js/bootstrap.bundle.min.js", "/assets/js/swipper-bundle.min.js", "/assets/js/jquery.meanmenu.min.js", "/assets/js/wow.min.js", "/assets/js/jquery.nice-select.min.js", "/assets/js/jquery.scrollUp.min.js", "/assets/js/jquery.magnific-popup.min.js", "/assets/js/imagesloaded.pkgd.min.js", "/assets/js/isotope.pkgd.min.js", "/assets/js/odometer.min.js", "/assets/js/appear.min.js", "/assets/js/animated-headline.js", "/assets/js/back-to-top.min.js", "/assets/js/vanilla-tilt.min.js", "/assets/js/main.js", "/assets/js/blog-api.js?v=20261205-no-author-2"] }))
 </script>

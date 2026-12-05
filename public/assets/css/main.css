@@ -7028,6 +7028,12 @@ nav.right_menu_togle {
   display: inline-block;
   font-family: "Nunito Sans", sans-serif;
 }
+.pl-footer-widget-blog-info .pl-blog-info-category {
+  color: var(--clr-bg-gray-6);
+  font-size: 13px;
+  display: inline-block;
+  font-family: "Nunito Sans", sans-serif;
+}
 .pl-footer-widget-blog-info .pl-blog-info-admin:hover {
   color: var(--clr-common-white);
 }

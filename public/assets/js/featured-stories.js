@@ -31,7 +31,7 @@
         <div class="featured-story-meta"><span class="featured-story-category">${escapeHTML(post.category || '随笔')}</span><span>${escapeHTML(date)}</span></div>
         <h3 class="featured-story-title"><a href="${href}">${escapeHTML(post.title)}</a></h3>
         <p class="featured-story-excerpt">${escapeHTML(post.excerpt || post.summary || '')}</p>
-        <div class="featured-story-footer"><span>林屿 · 字间日常</span><a href="${href}" aria-label="阅读文章：${escapeHTML(post.title)}">↗</a></div>
+        <div class="featured-story-footer"><span>精选文章</span><a href="${href}" aria-label="阅读文章：${escapeHTML(post.title)}">↗</a></div>
       </div>
       <svg class="featured-story-panel-mark" viewBox="0 0 60 60" aria-hidden="true" focusable="false"><path d="M2 2h56v56H2z"/><text x="30" y="39">${panelNumber}</text></svg>
     </article>`;
