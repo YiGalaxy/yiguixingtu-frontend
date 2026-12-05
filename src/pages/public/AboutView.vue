@@ -112,7 +112,7 @@
                         <div class="col-xl-6 col-lg-6 mb-50">
                             <div class="pl-about-img-content wow fadeInUp" data-wow-delay="0.1s" >
                                 <div class="pl-about-img w_img about-img-border">
-                                    <img src="/assets/img/about/about-thumb-2.jpg" alt="img">
+                                    <img class="about-portrait-color" src="/assets/img/about/about-portrait-yiguixingtu.webp" alt="周亿坐在电脑前托腮阅读，望向雨窗外的水彩动漫肖像" fetchpriority="high">
                                 </div>
                                 <div class="pl-about-personal-content">
                                     <div class="pl-about-personal-name mb-35">

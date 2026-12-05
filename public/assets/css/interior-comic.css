@@ -465,3 +465,5 @@ body.interior-comic::after {
 @media (prefers-reduced-motion: reduce) {
   .interior-comic *, .interior-comic *::before, .interior-comic *::after { scroll-behavior: auto !important; }
 }
+
+.about-page.interior-comic .pl-about-img img.about-portrait-color { filter: none; }
