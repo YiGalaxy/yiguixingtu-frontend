@@ -19,7 +19,7 @@ export function readBlogFilters(query: LocationQuery): BlogFilters {
   const direction = queryString(query, 'direction')
   return {
     page: Math.max(1, Number(queryString(query, 'page')) || 1),
-    size: 9,
+    size: 6,
     category: queryString(query, 'category') || undefined,
     q: queryString(query, 'q').trim() || undefined,
     sort: sort === 'title' ? 'title' : 'publishedAt',

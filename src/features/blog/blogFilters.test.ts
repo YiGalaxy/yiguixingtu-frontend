@@ -5,7 +5,7 @@ describe('blog filter query state', () => {
   it('reads category, search, sort, and a valid page from route query', () => {
     expect(readBlogFilters({ category: 'reading', q: '  夜路 ', sort: 'title', direction: 'asc', page: '3' })).toEqual({
       page: 3,
-      size: 9,
+      size: 6,
       category: 'reading',
       q: '夜路',
       sort: 'title',
@@ -16,7 +16,7 @@ describe('blog filter query state', () => {
   it('falls back to safe defaults for invalid and repeated query values', () => {
     expect(readBlogFilters({ page: '-2', sort: ['newest', 'title'], q: '' })).toEqual({
       page: 1,
-      size: 9,
+      size: 6,
       category: undefined,
       q: undefined,
       sort: 'publishedAt',

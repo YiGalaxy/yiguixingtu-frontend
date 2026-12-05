@@ -329,7 +329,7 @@
       allBlogPosts ||= await request('/posts?size=100');
       const posts = Array.isArray(allBlogPosts) ? allBlogPosts : (allBlogPosts.posts || []);
       const filtered = filteredBlogPosts(posts, activeFilters);
-      const limit = 9;
+      const limit = 6;
       const totalPages = Math.max(1, Math.ceil(filtered.length / limit));
       const page = Math.min(Math.max(1, parseInt(params.get('page') || '1', 10)), totalPages);
       if (page !== Number(params.get('page') || 1)) {
