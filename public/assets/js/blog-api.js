@@ -260,11 +260,10 @@
       return [post.title, post.excerpt, post.category, ...(post.tags || [])]
         .some((value) => String(value || '').toLocaleLowerCase().includes(keyword));
     }).sort((a, b) => {
-      switch (filters.sort) {
-        case 'oldest': return dateValue(a.date) - dateValue(b.date);
-        case 'title': return String(a.title || '').localeCompare(String(b.title || ''), 'zh-CN');
-        default: return dateValue(b.date) - dateValue(a.date);
-      }
+      const comparison = filters.sort === 'title'
+        ? String(a.title || '').localeCompare(String(b.title || ''), 'zh-CN')
+        : dateValue(a.date) - dateValue(b.date);
+      return filters.direction === 'asc' ? comparison : -comparison;
     });
   }
 
@@ -273,8 +272,10 @@
     if (filters.query) params.set('q', filters.query);
     else params.delete('q');
     params.delete('duration');
-    if (filters.sort !== 'newest') params.set('sort', filters.sort);
+    if (filters.sort !== 'publishedAt') params.set('sort', filters.sort);
     else params.delete('sort');
+    if (filters.direction !== 'desc') params.set('direction', filters.direction);
+    else params.delete('direction');
     params.delete('page');
     const query = params.toString();
     window.history.replaceState({}, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`);
@@ -285,13 +286,16 @@
     if (!form) return;
     const queryInput = form.elements.namedItem('q');
     const sortInput = form.elements.namedItem('sort');
+    const directionInput = form.elements.namedItem('order');
     queryInput.value = params.get('q') || '';
-    sortInput.value = params.get('sort') || 'newest';
+    sortInput.value = params.get('sort') || 'publishedAt';
+    directionInput.value = params.get('direction') || 'desc';
 
     const apply = () => {
       const filters = {
         query: queryInput.value,
         sort: sortInput.value,
+        direction: directionInput.value,
       };
       syncBlogFilterParams(filters);
       void populateBlogGrid(filters);
@@ -306,6 +310,7 @@
       filterTimer = window.setTimeout(apply, 250);
     });
     sortInput.addEventListener('change', apply);
+    directionInput.addEventListener('change', apply);
   }
 
   async function populateBlogGrid(filters) {
@@ -313,13 +318,15 @@
     if (!container) return;
     const queryInput = document.getElementById('blog-search-input');
     const sortInput = document.getElementById('blog-sort-select');
+    const directionInput = document.getElementById('blog-sort-order');
     const activeFilters = filters || {
       query: queryInput?.value || '',
-      sort: sortInput?.value || 'newest',
+      sort: sortInput?.value || 'publishedAt',
+      direction: directionInput?.value || 'desc',
     };
     const status = document.getElementById('blog-results-count');
     try {
-      allBlogPosts ||= await request('/posts');
+      allBlogPosts ||= await request('/posts?size=100');
       const posts = Array.isArray(allBlogPosts) ? allBlogPosts : (allBlogPosts.posts || []);
       const filtered = filteredBlogPosts(posts, activeFilters);
       const limit = 9;

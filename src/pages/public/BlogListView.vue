@@ -121,11 +121,17 @@
                             <input id="blog-search-input" name="q" type="search" placeholder="搜索文章标题、摘要或分类…" autocomplete="off">
                         </label>
                         <label class="blog-filter-select">
-                            <span class="visually-hidden">文章排序方式</span>
+                            <span class="visually-hidden">排序字段</span>
                             <select id="blog-sort-select" name="sort" aria-label="文章排序方式">
-                                <option value="newest">最新发布</option>
-                                <option value="oldest">最早发布</option>
-                                <option value="title">标题顺序</option>
+                                <option value="publishedAt">发布时间</option>
+                                <option value="title">标题</option>
+                            </select>
+                        </label>
+                        <label class="blog-filter-select">
+                            <span class="visually-hidden">排序方向</span>
+                            <select id="blog-sort-order" name="order" aria-label="排序方向">
+                                <option value="desc">降序</option>
+                                <option value="asc">升序</option>
                             </select>
                         </label>
                         <button class="blog-search-submit" type="submit" aria-label="搜索文章">
@@ -247,5 +253,5 @@ import PublicSidebarContact from '@/components/PublicSidebarContact.vue'
 import BlogCategoryScroller from '@/components/BlogCategoryScroller.vue'
 import { mountLegacyPage } from '@/legacy/mountLegacyPage'
 
-onMounted(() => mountLegacyPage({ bodyClass: "interior-comic blog-grid-page", title: "亿轨星途", scripts: ["/assets/js/jquery.min.js", "/assets/js/bootstrap.bundle.min.js", "/assets/js/swipper-bundle.min.js", "/assets/js/jquery.meanmenu.min.js", "/assets/js/wow.min.js", "/assets/js/jquery.nice-select.min.js", "/assets/js/jquery.scrollUp.min.js", "/assets/js/jquery.magnific-popup.min.js", "/assets/js/imagesloaded.pkgd.min.js", "/assets/js/isotope.pkgd.min.js", "/assets/js/odometer.min.js", "/assets/js/appear.min.js", "/assets/js/animated-headline.js", "/assets/js/back-to-top.min.js", "/assets/js/vanilla-tilt.min.js", "/assets/js/main.js", "/assets/js/blog-api.js?v=20261205-article-date-1"] }))
+onMounted(() => mountLegacyPage({ bodyClass: "interior-comic blog-grid-page", title: "亿轨星途", scripts: ["/assets/js/jquery.min.js", "/assets/js/bootstrap.bundle.min.js", "/assets/js/swipper-bundle.min.js", "/assets/js/jquery.meanmenu.min.js", "/assets/js/wow.min.js", "/assets/js/jquery.nice-select.min.js", "/assets/js/jquery.scrollUp.min.js", "/assets/js/jquery.magnific-popup.min.js", "/assets/js/imagesloaded.pkgd.min.js", "/assets/js/isotope.pkgd.min.js", "/assets/js/odometer.min.js", "/assets/js/appear.min.js", "/assets/js/animated-headline.js", "/assets/js/back-to-top.min.js", "/assets/js/vanilla-tilt.min.js", "/assets/js/main.js", "/assets/js/blog-api.js?v=20261205-sort-count-2"] }))
 </script>

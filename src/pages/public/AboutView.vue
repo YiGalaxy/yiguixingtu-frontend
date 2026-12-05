@@ -154,16 +154,6 @@
                                     </p>
                                 </div>
 
-                                <div class="pl-section about-contact-block wow fadeInUp" data-wow-delay="0.4s">
-                                    <h3 class="pl-about-block-title mb-25">找到我</h3>
-                                    <p class="pl-section-text mb-15">
-                                        常住四川。如果你也喜欢慢一点的生活，欢迎来信聊聊读过的书、走过的路。
-                                    </p>
-                                    <div class="about-contact-actions">
-                                        <a href="mailto:2175548220@qq.com" class="pl-theme-btn">2175548220@qq.com</a>
-                                        <a href="/contact" class="pl-theme-btn about-contact-alt">给我留言</a>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -283,5 +273,5 @@ import PublicSidebarContact from '@/components/PublicSidebarContact.vue'
 import SocialLinks from '@/components/SocialLinks.vue'
 import { mountLegacyPage } from '@/legacy/mountLegacyPage'
 
-onMounted(() => mountLegacyPage({ bodyClass: "interior-comic about-page", title: "亿轨星途", scripts: ["/assets/js/jquery.min.js", "/assets/js/bootstrap.bundle.min.js", "/assets/js/swipper-bundle.min.js", "/assets/js/jquery.meanmenu.min.js", "/assets/js/wow.min.js", "/assets/js/jquery.nice-select.min.js", "/assets/js/jquery.scrollUp.min.js", "/assets/js/jquery.magnific-popup.min.js", "/assets/js/imagesloaded.pkgd.min.js", "/assets/js/isotope.pkgd.min.js", "/assets/js/odometer.min.js", "/assets/js/appear.min.js", "/assets/js/animated-headline.js", "/assets/js/back-to-top.min.js", "/assets/js/vanilla-tilt.min.js", "/assets/js/main.js", "/assets/js/blog-api.js?v=20261205-article-date-1"] }))
+onMounted(() => mountLegacyPage({ bodyClass: "interior-comic about-page", title: "亿轨星途", scripts: ["/assets/js/jquery.min.js", "/assets/js/bootstrap.bundle.min.js", "/assets/js/swipper-bundle.min.js", "/assets/js/jquery.meanmenu.min.js", "/assets/js/wow.min.js", "/assets/js/jquery.nice-select.min.js", "/assets/js/jquery.scrollUp.min.js", "/assets/js/jquery.magnific-popup.min.js", "/assets/js/imagesloaded.pkgd.min.js", "/assets/js/isotope.pkgd.min.js", "/assets/js/odometer.min.js", "/assets/js/appear.min.js", "/assets/js/animated-headline.js", "/assets/js/back-to-top.min.js", "/assets/js/vanilla-tilt.min.js", "/assets/js/main.js", "/assets/js/blog-api.js?v=20261205-sort-count-2"] }))
 </script>
