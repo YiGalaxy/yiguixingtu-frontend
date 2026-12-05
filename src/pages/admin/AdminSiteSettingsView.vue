@@ -58,6 +58,14 @@ async function removeFeatured(index: number): Promise<void> {
   if (!slug) return
   if (await confirmAdminAction({ title: '移除首页精选？', message: '保存站点设置后，这篇文章将不再显示在首页精选区域。文章本身不会被删除。', confirmLabel: '移除精选', danger: false })) form.featuredPostSlugs?.splice(index, 1)
 }
+function addHomeTestimonial(): void {
+  form.homeTestimonials = [...(form.homeTestimonials || []), { name: '', text: '', sortOrder: (form.homeTestimonials?.length || 0) + 1, enabled: true }]
+}
+async function removeHomeTestimonial(index: number): Promise<void> {
+  const item = form.homeTestimonials?.[index]
+  if (!item) return
+  if (await confirmAdminAction({ title: '移除这条首页留言？', message: '保存站点设置后，这条内容将不再显示在首页。', confirmLabel: '移除留言', danger: false })) form.homeTestimonials?.splice(index, 1)
+}
 function openFeaturedPicker(): void {
   pendingFeaturedSlugs.value = [...(form.featuredPostSlugs || [])]
   pickerSearch.value = ''
@@ -108,6 +116,11 @@ function confirmFeaturedSelection(): void {
         <label>作者介绍<textarea v-model="form.authorBio" rows="5" maxlength="2000" /></label>
         <div class="settings-row"><label>联系邮箱<input v-model="form.contactEmail" type="email" maxlength="200" /></label><label>所在地区<input v-model="form.location" maxlength="120" /></label></div>
       </section>
+      <section class="admin-panel settings-panel"><header class="settings-list-heading"><div><p class="eyebrow">HOME TESTIMONIALS</p><h2>首页滚动留言</h2></div><button class="admin-secondary-button" type="button" :disabled="(form.homeTestimonials?.length || 0) >= 20" @click="addHomeTestimonial">添加留言</button></header>
+        <p class="muted-copy">最多 20 条。内容由管理员手动维护，访客提交的留言不会自动公开；没有启用的留言时，首页不显示留言卡片。</p>
+        <p v-if="!form.homeTestimonials?.length" class="muted-copy">暂无首页展示留言。</p>
+        <article v-for="(item, index) in form.homeTestimonials || []" :key="`home-testimonial-${index}`" class="settings-item-row home-testimonial-row"><label>显示名称<input v-model="item.name" maxlength="80" placeholder="例如：一位读者" /></label><label class="home-testimonial-text">留言内容<textarea v-model="item.text" rows="2" maxlength="500" placeholder="输入要展示在首页的内容" /></label><label>排序<input v-model.number="item.sortOrder" type="number" /></label><label class="settings-enabled"><input v-model="item.enabled" type="checkbox" />启用</label><button class="link-button" type="button" @click="removeHomeTestimonial(index)">移除</button></article>
+      </section>
       <section class="admin-panel settings-panel"><header class="settings-list-heading"><div><p class="eyebrow">SOCIAL LINKS</p><h2>社交链接</h2></div><button class="admin-secondary-button" type="button" @click="addSocialLink">添加链接</button></header>
         <p class="muted-copy">这里设置首页及关于页的 QQ、微信、哔哩哔哩、X、GitHub 和 Facebook 图标跳转地址。填写完整链接并启用后生效；微信可填写公众号或二维码图片链接。</p>
         <article v-for="(link, index) in form.socialLinks || []" :key="`social-${index}`" class="settings-item-row"><label>平台<select v-model="link.platform"><option value="qq">QQ</option><option value="wechat">微信</option><option value="bilibili">哔哩哔哩</option><option value="x">X</option><option value="github">GitHub</option><option value="facebook">Facebook</option><option value="email">邮箱</option><option value="other">其他</option></select></label><label>显示名称<input v-model="link.label" maxlength="80" /></label><label>链接地址<input v-model="link.url" maxlength="500" /></label><label>排序<input v-model.number="link.sortOrder" type="number" /></label><label class="settings-enabled"><input v-model="link.enabled" type="checkbox" />启用</label><button class="link-button" type="button" @click="removeConfiguredLink('social', index)">移除</button></article>
@@ -140,6 +153,9 @@ function confirmFeaturedSelection(): void {
 
 <style scoped>
 .featured-selected-list { display: grid; gap: 8px; margin: 14px 0; }
+.home-testimonial-row { grid-template-columns: minmax(9rem, 1fr) minmax(18rem, 2fr) 6rem 6rem auto; }
+.home-testimonial-text { min-width: 0; }
+.home-testimonial-text textarea { width: 100%; min-height: 3.5rem; resize: vertical; }
 .featured-selected-item { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px; border: 1px solid #454545; color: #eee; }
 .featured-order { color: #a999ff; font-weight: 700; }.featured-selected-title { font-weight: 600; }.featured-selected-item code { margin-right: auto; color: #aaa; }
 .featured-picker-overlay { position: fixed; inset: 0; z-index: 24000; display: grid; place-items: center; padding: 20px; background: #000c; }

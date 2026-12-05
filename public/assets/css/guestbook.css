@@ -57,6 +57,15 @@
   row-gap: 28px;
 }
 
+.guestbook-comments .row.no-home-testimonials {
+  justify-content: center;
+}
+
+.guestbook-comments .row.no-home-testimonials > [data-home-testimonial-assistant] {
+  flex: 0 0 100%;
+  max-width: 100%;
+}
+
 .guestbook-comments-heading {
   padding-bottom: 22px !important;
   text-align: left;

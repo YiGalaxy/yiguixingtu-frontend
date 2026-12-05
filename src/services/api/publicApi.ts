@@ -180,6 +180,7 @@ export interface SiteConfig {
   footerLinks?: Array<{ label: string; url: string; sortOrder: number; enabled: boolean }>
   gallery?: Array<{ mediaId: number; url?: string; title: string; description: string; sortOrder: number; enabled: boolean }>
   featuredPostSlugs?: string[]
+  homeTestimonials?: Array<{ name: string; text: string; sortOrder: number; enabled: boolean }>
 }
 
 export interface PublicMessageWrite {

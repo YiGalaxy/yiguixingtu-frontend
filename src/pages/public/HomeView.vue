@@ -174,34 +174,17 @@
             <!-- testimonial area start -->
             <section class="pl-testimonial-area guestbook-comments">
                 <div class="container">
-                    <div class="row align-items-center">
-                        <div class="col-lg-7">
+                    <div class="row align-items-center" data-home-testimonial-layout>
+                        <div class="col-lg-7" data-home-testimonial-column>
                             <div class="pl-section guestbook-comments-heading pb-35 wow fadeInUp" data-wow-delay="0.1s">
                                 <h2 class="pl-section-title mb-20">留言</h2>
                             </div>
-                            <div class="pl-testimonial-active swiper-container wow fadeInUp" data-wow-delay="0.3s">
-                                <div class="swiper-wrapper">
-                                    <div class="swiper-slide">
-                                        <div class="pl-testimonial-box" data-tilt>
-                                            <div class="pl-testimonial-author-info-title">林间来信</div>
-                                            <p class="pl-testimonial-text mb-35">
-                                                喜欢你的文字里那种不着急的感觉，读完以后也想把回家的路走慢一点。
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <div class="swiper-slide">
-                                        <div class="pl-testimonial-box" data-tilt>
-                                            <div class="pl-testimonial-author-info-title">周末散步者</div>
-                                            <p class="pl-testimonial-text mb-35">
-                                                喜欢你的文字里那种不着急的感觉，读完以后也想把回家的路走慢一点。
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
+                            <div class="pl-testimonial-active swiper-container wow fadeInUp" data-wow-delay="0.3s" data-home-testimonials>
+                                <div class="swiper-wrapper"></div>
                                 <div class="swiper-pagination bz-testimonial-pagination"></div>
                             </div>
                         </div>
-                        <div class="col-lg-5">
+                        <div class="col-lg-5" data-home-testimonial-assistant>
                             <aside class="guestbook-assistant" data-guestbook-assistant data-state="idle" aria-label="访客留言秘书">
                                 <div class="guestbook-assistant-bubble" data-assistant-bubble aria-live="polite">
                                     <img src="/assets/img/guestbook-generated/bubble/guestbook-bubble.png" alt="">
@@ -426,7 +409,7 @@ function finishIntro() {
 }
 
 onMounted(() => {
-  mountLegacyPage({ bodyClass: "homepage-comic-bg", title: "亿轨星途", scripts: ["/assets/js/jquery.min.js", "/assets/js/bootstrap.bundle.min.js", "/assets/js/swipper-bundle.min.js", "/assets/js/jquery.meanmenu.min.js", "/assets/js/jquery.nice-select.min.js", "/assets/js/jquery.scrollUp.min.js", "/assets/js/jquery.magnific-popup.min.js", "/assets/js/imagesloaded.pkgd.min.js", "/assets/js/isotope.pkgd.min.js", "/assets/js/odometer.min.js", "/assets/js/appear.min.js", "/assets/js/animated-headline.js", "/assets/js/back-to-top.min.js", "/assets/js/main.js", "/assets/js/blog-api.js?v=20261205-page-size-6", "/assets/js/featured-stories.js?v=20261206-refresh-on-return", "/assets/js/banner-character.js", "/assets/js/guestbook.js", "/assets/js/wordmark-effects.js", "/assets/js/comic-gallery.js"] })
+  mountLegacyPage({ bodyClass: "homepage-comic-bg", title: "亿轨星途", scripts: ["/assets/js/jquery.min.js", "/assets/js/bootstrap.bundle.min.js", "/assets/js/swipper-bundle.min.js", "/assets/js/jquery.meanmenu.min.js", "/assets/js/jquery.nice-select.min.js", "/assets/js/jquery.scrollUp.min.js", "/assets/js/jquery.magnific-popup.min.js", "/assets/js/imagesloaded.pkgd.min.js", "/assets/js/isotope.pkgd.min.js", "/assets/js/odometer.min.js", "/assets/js/appear.min.js", "/assets/js/animated-headline.js", "/assets/js/back-to-top.min.js", "/assets/js/main.js", "/assets/js/blog-api.js?v=20261205-page-size-6", "/assets/js/featured-stories.js?v=20261206-refresh-on-return", "/assets/js/home-testimonials.js?v=20261206-settings", "/assets/js/banner-character.js", "/assets/js/guestbook.js", "/assets/js/wordmark-effects.js", "/assets/js/comic-gallery.js"] })
   refreshPublicStats()
   window.addEventListener('public-site-stats-updated', refreshPublicStats)
 })
