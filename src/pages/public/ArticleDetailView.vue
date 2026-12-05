@@ -163,7 +163,8 @@
 
                         <aside class="article-side-drawer" :class="{ 'is-open': sidebarOpen }" aria-label="文章侧栏">
                             <button v-if="!sidebarOpen" type="button" class="article-drawer-rail" aria-label="展开文章侧栏" @click="sidebarOpen = true">
-                                <span>文章导航</span>
+                                <span class="article-drawer-rail-title">文章目录</span>
+                                <span class="article-drawer-rail-hint" aria-hidden="true">点击展开</span>
                             </button>
                             <template v-if="sidebarOpen">
                                 <header class="article-drawer-header">
