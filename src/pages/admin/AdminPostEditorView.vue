@@ -6,6 +6,7 @@ import AdminLayout from '@/layouts/AdminLayout.vue'
 import MarkdownEditor from '@/components/MarkdownEditor.vue'
 import { createAdminPost, getAdminCategories, getAdminPost, getAdminTags, updateAdminPost, updateAdminPostStatus, uploadAdminMedia } from '@/services/api/adminApi'
 import type { PostWrite } from '@/services/api/publicApi'
+import { confirmAdminAction, notifyAdmin } from '@/features/admin/feedback'
 
 const route = useRoute()
 const router = useRouter()
@@ -33,11 +34,12 @@ const saveMutation = useMutation({
   },
   onSuccess: async (post) => {
     feedbackError.value = false
-    feedback.value = '草稿已保存到服务器。'
+    feedback.value = form.status === 'published' ? '文章内容已保存，正在发布。' : '草稿已保存到服务器。'
+    if (form.status !== 'published') notifyAdmin('草稿已保存。')
     await queryClient.invalidateQueries({ queryKey: ['admin', 'posts'] })
     if (!isEdit.value) void router.replace({ name: 'admin-post-edit', params: { id: post.id } })
   },
-  onError: (error) => { feedbackError.value = true; feedback.value = error instanceof Error ? error.message : '保存失败，请稍后重试。' },
+  onError: (error) => { feedbackError.value = true; feedback.value = error instanceof Error ? error.message : '保存失败，请稍后重试。'; notifyAdmin(feedback.value, 'error') },
 })
 const publishMutation = useMutation({
   mutationFn: async () => {
@@ -46,15 +48,15 @@ const publishMutation = useMutation({
   },
   onSuccess: async () => {
     feedbackError.value = false
-    feedback.value = '文章已发布。'
+    feedback.value = '文章已发布。'; notifyAdmin('文章已发布。')
     await queryClient.invalidateQueries({ queryKey: ['admin', 'posts'] })
   },
-  onError: (error) => { feedbackError.value = true; feedback.value = error instanceof Error ? error.message : '发布失败，请稍后重试。' },
+  onError: (error) => { feedbackError.value = true; feedback.value = error instanceof Error ? error.message : '发布失败，请稍后重试。'; notifyAdmin(feedback.value, 'error') },
 })
 const uploadMutation = useMutation({
   mutationFn: (file: File) => uploadAdminMedia(file, form.title.trim()),
-  onSuccess: (media) => { coverMediaId.value = media.id; coverUrl.value = media.url; feedbackError.value = false; feedback.value = '封面已上传。' },
-  onError: (error) => { feedbackError.value = true; feedback.value = error instanceof Error ? error.message : '上传失败，请稍后重试。' },
+  onSuccess: (media) => { coverMediaId.value = media.id; coverUrl.value = media.url; feedbackError.value = false; feedback.value = '封面已上传。'; notifyAdmin(feedback.value) },
+  onError: (error) => { feedbackError.value = true; feedback.value = error instanceof Error ? error.message : '上传失败，请稍后重试。'; notifyAdmin(feedback.value, 'error') },
 })
 const bodyUploading = ref(false)
 
@@ -86,7 +88,7 @@ function saveDraft(event?: Event): void {
   saveMutation.mutate()
 }
 
-function publishPost(): void {
+async function publishPost(): Promise<void> {
   if (!form.title.trim() || !form.bodyMarkdown.trim()) {
     feedbackError.value = true
     feedback.value = '请填写文章标题和正文。'
@@ -97,8 +99,14 @@ function publishPost(): void {
     feedback.value = '请先上传文章封面，再发布文章。'
     return
   }
+  const confirmed = await confirmAdminAction({ title: isEdit.value ? '发布这篇文章？' : '创建并发布这篇文章？', message: '文章会立即对访客公开。可以在文章列表中随时撤回。', confirmLabel: '确认发布', danger: false })
+  if (!confirmed) return
   form.status = 'published'
   publishMutation.mutate()
+}
+
+async function removeCover(): Promise<void> {
+  if (await confirmAdminAction({ title: '移除文章封面？', message: '封面上传到媒体库的文件会保留；保存文章后，文章将不再引用它。', confirmLabel: '移除封面', danger: false })) { coverUrl.value = ''; coverMediaId.value = null }
 }
 
 function onFileChange(event: Event): void {
@@ -159,7 +167,7 @@ function toggleTag(id: number, checked: boolean): void {
           <header class="editor-section-heading"><h2>文章封面</h2></header>
           <div class="cover-preview"><img v-if="coverUrl" :src="coverUrl" :alt="form.title ? `${form.title} 封面` : '文章封面'" /><div v-else class="cover-empty" aria-hidden="true"><span>封面预览</span></div></div>
           <label class="upload-control">{{ uploadMutation.isPending.value ? '正在上传…' : '选择并上传封面' }}<input type="file" accept="image/jpeg,image/png,image/webp" :disabled="uploadMutation.isPending.value" @change="onFileChange" /></label>
-          <button v-if="coverUrl" class="link-button" type="button" @click="coverUrl = ''; coverMediaId = null">移除封面</button>
+          <button v-if="coverUrl" class="link-button" type="button" @click="removeCover">移除封面</button>
           <p class="muted-copy">支持上传 PNG、JPEG、WebP 图片，保存时与文章关联。</p>
         </section>
         <p v-if="feedback" class="form-message" :class="{ 'form-message-error': feedbackError }" role="status" aria-live="polite">{{ feedback }}</p>

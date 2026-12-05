@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { deleteAdminMedia, getAdminMedia, uploadAdminMedia } from '@/services/api/adminApi'
+import { confirmAdminAction, notifyAdmin } from '@/features/admin/feedback'
 
 const queryClient = useQueryClient()
 const page = ref(1)
@@ -14,13 +15,13 @@ const feedback = ref('')
 const feedbackError = ref(false)
 const uploadMutation = useMutation({
   mutationFn: (file: File) => uploadAdminMedia(file),
-  onSuccess: async () => { feedbackError.value = false; feedback.value = '图片已加入媒体库。'; page.value = 1; await queryClient.invalidateQueries({ queryKey: ['admin', 'media'] }) },
-  onError: (error) => { feedbackError.value = true; feedback.value = error instanceof Error ? error.message : '上传失败，请检查图片格式和大小。' },
+  onSuccess: async () => { feedbackError.value = false; feedback.value = '图片已加入媒体库。'; notifyAdmin('图片已加入媒体库。'); page.value = 1; await queryClient.invalidateQueries({ queryKey: ['admin', 'media'] }) },
+  onError: (error) => { feedbackError.value = true; feedback.value = error instanceof Error ? error.message : '上传失败，请检查图片格式和大小。'; notifyAdmin(feedback.value, 'error') },
 })
 const deleteMutation = useMutation({
   mutationFn: deleteAdminMedia,
-  onSuccess: async () => { feedbackError.value = false; feedback.value = '媒体已删除。'; await queryClient.invalidateQueries({ queryKey: ['admin', 'media'] }) },
-  onError: (error) => { feedbackError.value = true; feedback.value = error instanceof Error ? error.message : '删除失败；正在被文章引用的图片不能删除。' },
+  onSuccess: async () => { feedbackError.value = false; feedback.value = '媒体已删除。'; notifyAdmin('媒体已删除。'); await queryClient.invalidateQueries({ queryKey: ['admin', 'media'] }) },
+  onError: (error) => { feedbackError.value = true; feedback.value = error instanceof Error ? error.message : '删除失败；正在被文章引用的图片不能删除。'; notifyAdmin(feedback.value, 'error') },
 })
 const result = computed(() => mediaQuery.data.value)
 
@@ -31,7 +32,9 @@ function onFileChange(event: Event): void {
   input.value = ''
 }
 function applySearch(): void { page.value = 1; search.value = searchInput.value.trim() }
-function confirmDelete(id: number): void { if (window.confirm('确定删除这张图片吗？如果图片正在被引用，服务器会拒绝删除。')) deleteMutation.mutate(id) }
+async function confirmDelete(id: number): Promise<void> {
+  if (await confirmAdminAction({ title: '删除这张图片？', message: '如果文章或首页图片墙仍在使用，服务器会阻止删除。删除后无法从媒体库恢复。', confirmLabel: '删除图片' })) deleteMutation.mutate(id)
+}
 </script>
 
 <template>

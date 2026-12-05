@@ -5,6 +5,7 @@ import AdminLayout from '@/layouts/AdminLayout.vue'
 import { getAdminCategories, getAdminPosts, getAdminSiteSettings, updateAdminSiteSettings } from '@/services/api/adminApi'
 import type { AdminPostSummary, SiteConfig } from '@/services/api/publicApi'
 import { socialFormLinks, socialUrl } from '@/features/site/socialLinks'
+import { confirmAdminAction, notifyAdmin } from '@/features/admin/feedback'
 
 const queryClient = useQueryClient()
 const settingsQuery = useQuery({ queryKey: ['admin', 'site-settings'], queryFn: getAdminSiteSettings })
@@ -41,11 +42,22 @@ const saveMutation = useMutation({
     if (invalid) throw new Error(`请填写${invalid.label || invalid.platform}的有效链接，或关闭该平台。`)
     return updateAdminSiteSettings(JSON.parse(JSON.stringify(form)))
   },
-  onSuccess: async (settings) => { assignSettings(settings); queryClient.setQueryData(['admin', 'site-settings'], settings); feedback.error = false; feedback.message = '站点设置已保存。'; await queryClient.invalidateQueries({ queryKey: ['public', 'site'] }) },
-  onError: (error) => { feedback.error = true; feedback.message = error instanceof Error ? error.message : '设置保存失败，请稍后重试。' },
+  onSuccess: async (settings) => { assignSettings(settings); queryClient.setQueryData(['admin', 'site-settings'], settings); feedback.error = false; feedback.message = '站点设置已保存。'; notifyAdmin(feedback.message); await queryClient.invalidateQueries({ queryKey: ['public', 'site'] }) },
+  onError: (error) => { feedback.error = true; feedback.message = error instanceof Error ? error.message : '设置保存失败，请稍后重试。'; notifyAdmin(feedback.message, 'error') },
 })
 function addSocialLink(): void { form.socialLinks = [...(form.socialLinks || []), { platform: 'other', label: '', url: '', sortOrder: (form.socialLinks?.length || 0) + 1, enabled: true }] }
 function addFooterLink(): void { form.footerLinks = [...(form.footerLinks || []), { label: '', url: '', sortOrder: (form.footerLinks?.length || 0) + 1, enabled: true }] }
+async function removeConfiguredLink(kind: 'social' | 'footer', index: number): Promise<void> {
+  const links = kind === 'social' ? form.socialLinks : form.footerLinks
+  const link = links?.[index]
+  if (!link) return
+  if (await confirmAdminAction({ title: '移除这个链接？', message: '保存站点设置后，这个链接会从对应的前台位置移除。', confirmLabel: '移除链接', danger: false })) links?.splice(index, 1)
+}
+async function removeFeatured(index: number): Promise<void> {
+  const slug = form.featuredPostSlugs?.[index]
+  if (!slug) return
+  if (await confirmAdminAction({ title: '移除首页精选？', message: '保存站点设置后，这篇文章将不再显示在首页精选区域。文章本身不会被删除。', confirmLabel: '移除精选', danger: false })) form.featuredPostSlugs?.splice(index, 1)
+}
 function openFeaturedPicker(): void {
   pendingFeaturedSlugs.value = [...(form.featuredPostSlugs || [])]
   pickerSearch.value = ''
@@ -98,18 +110,18 @@ function confirmFeaturedSelection(): void {
       </section>
       <section class="admin-panel settings-panel"><header class="settings-list-heading"><div><p class="eyebrow">SOCIAL LINKS</p><h2>社交链接</h2></div><button class="admin-secondary-button" type="button" @click="addSocialLink">添加链接</button></header>
         <p class="muted-copy">这里设置首页及关于页的 QQ、微信、哔哩哔哩、X、GitHub 和 Facebook 图标跳转地址。填写完整链接并启用后生效；微信可填写公众号或二维码图片链接。</p>
-        <article v-for="(link, index) in form.socialLinks || []" :key="`social-${index}`" class="settings-item-row"><label>平台<select v-model="link.platform"><option value="qq">QQ</option><option value="wechat">微信</option><option value="bilibili">哔哩哔哩</option><option value="x">X</option><option value="github">GitHub</option><option value="facebook">Facebook</option><option value="email">邮箱</option><option value="other">其他</option></select></label><label>显示名称<input v-model="link.label" maxlength="80" /></label><label>链接地址<input v-model="link.url" maxlength="500" /></label><label>排序<input v-model.number="link.sortOrder" type="number" /></label><label class="settings-enabled"><input v-model="link.enabled" type="checkbox" />启用</label><button class="link-button" type="button" @click="form.socialLinks?.splice(index, 1)">移除</button></article>
+        <article v-for="(link, index) in form.socialLinks || []" :key="`social-${index}`" class="settings-item-row"><label>平台<select v-model="link.platform"><option value="qq">QQ</option><option value="wechat">微信</option><option value="bilibili">哔哩哔哩</option><option value="x">X</option><option value="github">GitHub</option><option value="facebook">Facebook</option><option value="email">邮箱</option><option value="other">其他</option></select></label><label>显示名称<input v-model="link.label" maxlength="80" /></label><label>链接地址<input v-model="link.url" maxlength="500" /></label><label>排序<input v-model.number="link.sortOrder" type="number" /></label><label class="settings-enabled"><input v-model="link.enabled" type="checkbox" />启用</label><button class="link-button" type="button" @click="removeConfiguredLink('social', index)">移除</button></article>
       </section>
       <section class="admin-panel settings-panel"><header class="settings-list-heading"><div><p class="eyebrow">FOOTER LINKS</p><h2>页脚链接</h2></div><button class="admin-secondary-button" type="button" @click="addFooterLink">添加链接</button></header>
         <p v-if="!form.footerLinks?.length" class="muted-copy">暂无自定义页脚链接。</p>
-        <article v-for="(link, index) in form.footerLinks || []" :key="`footer-${index}`" class="settings-item-row"><label>显示名称<input v-model="link.label" maxlength="80" /></label><label>链接地址<input v-model="link.url" maxlength="500" /></label><label>排序<input v-model.number="link.sortOrder" type="number" /></label><label class="settings-enabled"><input v-model="link.enabled" type="checkbox" />启用</label><button class="link-button" type="button" @click="form.footerLinks?.splice(index, 1)">移除</button></article>
+        <article v-for="(link, index) in form.footerLinks || []" :key="`footer-${index}`" class="settings-item-row"><label>显示名称<input v-model="link.label" maxlength="80" /></label><label>链接地址<input v-model="link.url" maxlength="500" /></label><label>排序<input v-model.number="link.sortOrder" type="number" /></label><label class="settings-enabled"><input v-model="link.enabled" type="checkbox" />启用</label><button class="link-button" type="button" @click="removeConfiguredLink('footer', index)">移除</button></article>
       </section>
       <section class="admin-panel settings-panel"><h2>首页图片墙</h2><p class="muted-copy">图片墙已提供独立配置页面，可选择媒体、上传、排序和开关展示。</p><RouterLink class="admin-secondary-button" to="/admin/gallery">管理首页图片墙 ↗</RouterLink></section>
       <section class="admin-panel settings-panel"><header class="editor-section-heading"><div><p class="eyebrow">FEATURED STORIES</p><h2>首页精选文章</h2></div></header>
         <p class="muted-copy">选择已发布且公开的文章，并可调整它们在首页的显示顺序。</p>
         <div class="featured-selected-list">
           <p v-if="!form.featuredPostSlugs?.length" class="muted-copy">尚未选择精选文章。</p>
-          <article v-for="(slug, index) in form.featuredPostSlugs || []" :key="slug" class="featured-selected-item"><span class="featured-order">{{ index + 1 }}</span><span class="featured-selected-title">{{ featuredTitles[slug] || slug }}</span><code>{{ slug }}</code><button type="button" :disabled="index === 0" aria-label="上移精选文章" @click="moveFeatured(index, -1)">上移</button><button type="button" :disabled="index === (form.featuredPostSlugs?.length || 0) - 1" aria-label="下移精选文章" @click="moveFeatured(index, 1)">下移</button><button type="button" aria-label="移除精选文章" @click="form.featuredPostSlugs?.splice(index, 1)">移除</button></article>
+          <article v-for="(slug, index) in form.featuredPostSlugs || []" :key="slug" class="featured-selected-item"><span class="featured-order">{{ index + 1 }}</span><span class="featured-selected-title">{{ featuredTitles[slug] || slug }}</span><code>{{ slug }}</code><button type="button" :disabled="index === 0" aria-label="上移精选文章" @click="moveFeatured(index, -1)">上移</button><button type="button" :disabled="index === (form.featuredPostSlugs?.length || 0) - 1" aria-label="下移精选文章" @click="moveFeatured(index, 1)">下移</button><button type="button" aria-label="移除精选文章" @click="removeFeatured(index)">移除</button></article>
         </div>
         <button class="admin-secondary-button" type="button" @click="openFeaturedPicker">选择文章</button>
       </section>

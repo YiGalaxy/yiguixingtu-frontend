@@ -1,5 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { getCurrentAdmin } from '@/services/api/adminApi'
+import { ApiError } from '@/services/api/client'
+import { notifyAdmin } from '@/features/admin/feedback'
+import { queryClient } from '@/services/queryClient'
 
 const routes = [
   { path: '/', name: 'home', component: () => import('@/pages/public/HomeView.vue'), meta: { title: '亿轨星途' } },
@@ -36,12 +39,17 @@ const router = createRouter({ history: createWebHistory(), routes, scrollBehavio
 router.afterEach((to) => { document.title = String(to.meta.title || '亿轨星途') })
 
 router.beforeEach(async (to) => {
-  if (!to.meta.requiresAdmin) return true
+  if (!to.meta.requiresAdmin && to.name !== 'admin-login') return true
   try {
-    await getCurrentAdmin()
+    await queryClient.fetchQuery({ queryKey: ['admin', 'current'], queryFn: getCurrentAdmin, staleTime: 5 * 60_000 })
+    if (to.name === 'admin-login') return { name: 'admin-dashboard' }
     return true
-  } catch {
-    return { name: 'admin-login', query: { redirect: to.fullPath } }
+  } catch (error) {
+    queryClient.removeQueries({ queryKey: ['admin', 'current'] })
+    if (to.name === 'admin-login') return true
+    if (error instanceof ApiError && error.status === 401) return { name: 'admin-login', query: { redirect: to.fullPath } }
+    notifyAdmin('暂时无法验证管理员会话，请检查网络后重试。', 'error')
+    return false
   }
 })
 

@@ -5,6 +5,7 @@ import AdminLayout from '@/layouts/AdminLayout.vue'
 import { ApiError } from '@/services/api/client'
 import { createAdminCategory, createAdminTag, deleteAdminCategory, deleteAdminTag, getAdminCategories, getAdminTags, updateAdminCategory, updateAdminTag } from '@/services/api/adminApi'
 import type { Category, CategoryWrite, Tag, TagWrite } from '@/services/api/publicApi'
+import { confirmAdminAction, notifyAdmin } from '@/features/admin/feedback'
 
 const queryClient = useQueryClient()
 const categoriesQuery = useQuery({ queryKey: ['admin', 'categories'], queryFn: getAdminCategories })
@@ -22,8 +23,9 @@ const retryTagUpdate = ref<{ id: number; data: TagWrite } | null>(null)
 function showError(error: unknown, conflictText: string): void {
   feedbackError.value = true
   feedback.value = error instanceof ApiError && error.status === 409 ? `${conflictText}${error.message}` : error instanceof Error ? error.message : '操作失败，请稍后重试。'
+  notifyAdmin(feedback.value, 'error')
 }
-function showSuccess(message: string): void { feedbackError.value = false; feedback.value = message }
+function showSuccess(message: string): void { feedbackError.value = false; feedback.value = message; notifyAdmin(message) }
 async function refreshTaxonomy(): Promise<void> {
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: ['admin', 'categories'] }),
@@ -67,11 +69,11 @@ function saveCategory(category: Category): void {
   updateCategoryMutation.mutate({ id: category.id, data: { name: category.name.trim(), slug: category.slug.trim(), description: category.description || '', sortOrder: category.sortOrder, enabled: category.enabled } })
 }
 function saveTag(tag: Tag): void { updateTagMutation.mutate({ id: tag.id, data: { name: tag.name.trim(), slug: tag.slug.trim(), description: tag.description || '', sortOrder: tag.sortOrder, enabled: tag.enabled } }) }
-function confirmDeleteCategory(category: Category): void {
-  if (window.confirm(`确定删除分类“${category.name}”吗？若仍有文章关联，服务器会拒绝删除。`)) deleteCategoryMutation.mutate(category.id)
+async function confirmDeleteCategory(category: Category): Promise<void> {
+  if (await confirmAdminAction({ title: '删除文章分类？', message: '将删除“' + category.name + '”。如果仍有关联文章，服务器会拒绝此操作。', confirmLabel: '删除分类' })) deleteCategoryMutation.mutate(category.id)
 }
-function confirmDeleteTag(tag: Tag): void {
-  if (window.confirm(`确定删除标签“${tag.name}”吗？若仍有文章关联，服务器会拒绝删除。`)) deleteTagMutation.mutate(tag.id)
+async function confirmDeleteTag(tag: Tag): Promise<void> {
+  if (await confirmAdminAction({ title: '删除文章标签？', message: '将删除“' + tag.name + '”。如果仍有关联文章，服务器会拒绝此操作。', confirmLabel: '删除标签' })) deleteTagMutation.mutate(tag.id)
 }
 </script>
 

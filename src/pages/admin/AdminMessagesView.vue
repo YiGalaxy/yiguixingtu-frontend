@@ -5,6 +5,7 @@ import { useRoute } from 'vue-router'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { getAdminMessages, updateAdminMessage } from '@/services/api/adminApi'
 import type { AdminMessage } from '@/services/api/publicApi'
+import { confirmAdminAction, notifyAdmin } from '@/features/admin/feedback'
 
 const queryClient = useQueryClient()
 const route = useRoute()
@@ -18,13 +19,16 @@ const feedback = ref('')
 const feedbackError = ref(false)
 const updateMutation = useMutation({
   mutationFn: ({ id, status: nextStatus, note }: { id: number; status?: AdminMessage['status']; note?: string }) => updateAdminMessage(id, { status: nextStatus, adminNote: note }),
-  onSuccess: async () => { feedbackError.value = false; feedback.value = '消息处理已更新。'; await queryClient.invalidateQueries({ queryKey: ['admin', 'messages'] }) },
-  onError: (error) => { feedbackError.value = true; feedback.value = error instanceof Error ? error.message : '消息更新失败，请稍后重试。' },
+  onSuccess: async () => { feedbackError.value = false; feedback.value = '消息处理已更新。'; notifyAdmin(feedback.value); await queryClient.invalidateQueries({ queryKey: ['admin', 'messages'] }) },
+  onError: (error) => { feedbackError.value = true; feedback.value = error instanceof Error ? error.message : '消息更新失败，请稍后重试。'; notifyAdmin(feedback.value, 'error') },
 })
 const result = computed(() => messagesQuery.data.value)
 const statusLabels: Record<AdminMessage['status'], string> = { new: '待处理', in_progress: '处理中', resolved: '已解决', spam: '垃圾消息' }
 
-function saveStatus(message: AdminMessage, nextStatus: AdminMessage['status']): void { updateMutation.mutate({ id: message.id, status: nextStatus }) }
+async function saveStatus(message: AdminMessage, nextStatus: AdminMessage['status']): Promise<void> {
+  if (nextStatus === 'spam' && !await confirmAdminAction({ title: '标记为垃圾消息？', message: '这会把访客消息归入垃圾消息状态。', confirmLabel: '标记垃圾' })) return
+  updateMutation.mutate({ id: message.id, status: nextStatus })
+}
 function saveNote(message: AdminMessage): void { updateMutation.mutate({ id: message.id, note: noteDrafts.value[message.id] ?? message.adminNote ?? '' }) }
 function resetFilters(): void { page.value = 1 }
 </script>

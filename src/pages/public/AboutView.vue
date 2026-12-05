@@ -28,18 +28,7 @@
                 <div class="pl-mobile-menu"></div>
             </div>
 
-            <div class="contact-infos mt-40">
-                <div class="contact-list mobile_contact mb-40">
-                    <h4>联系林屿</h4>
-                    <span class="sidebar-address"><i class="fal fa-map-marker-alt"></i><span>常住杭州，偶尔去旅行</span> </span>
-
-                    <a href="/contact"><i class="fal fa-phone"></i><span>欢迎通过留言联系我</span></a>
-                    <a href="mailto:hello@zijiandaily.cn" class="theme-3"><i class="fal fa-envelope"></i><span><span>hello@zijiandaily.cn</span></span></a>
-
-                </div>
-
-                <SocialLinks class="top_social footer_social offset_social mt-40 mb-30 about-sidebar-social" />
-            </div>
+            <PublicSidebarContact />
         </div>
         <div class="offcanvas-overlay"></div>
         <!-- bz-sidebar-informations-area-end -->
@@ -318,7 +307,7 @@
                                 <ul>
                                     <li>
                                         <a href="#">站点地图</a>
-                                        <a class="admin-login-link" href="/admin/login"><i class="fal fa-lock" aria-hidden="true"></i>管理员登录</a>
+                                        <a class="admin-login-link" href="/admin"><i class="fal fa-lock" aria-hidden="true"></i>管理员登录</a>
                                     </li>
                                 </ul>
                             </div>
@@ -347,6 +336,7 @@
 
 <script setup lang="ts">
 import { onMounted } from 'vue'
+import PublicSidebarContact from '@/components/PublicSidebarContact.vue'
 import SocialLinks from '@/components/SocialLinks.vue'
 import { mountLegacyPage } from '@/legacy/mountLegacyPage'
 

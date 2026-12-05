@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { getAdminMedia, getAdminSiteSettings, updateAdminSiteSettings, uploadAdminMedia } from '@/services/api/adminApi'
 import type { MediaAsset, SiteConfig } from '@/services/api/publicApi'
+import { confirmAdminAction, notifyAdmin } from '@/features/admin/feedback'
 
 type GalleryItem = NonNullable<SiteConfig['gallery']>[number]
 const queryClient = useQueryClient()
@@ -42,14 +43,22 @@ const save = useMutation({
     const gallery = items.value.map((item, index) => ({ ...item, sortOrder: index + 1 }))
     return updateAdminSiteSettings({ ...latest, gallery })
   },
-  onSuccess: async (value) => { dirty.value = false; items.value = JSON.parse(JSON.stringify(value.gallery || [])); queryClient.setQueryData(['admin', 'site-settings'], value); await queryClient.invalidateQueries({ queryKey: ['public', 'site'] }); feedback.value = '首页图片墙已保存。'; failed.value = false },
-  onError: (error) => { feedback.value = error instanceof Error ? error.message : '保存失败，请重试。'; failed.value = true },
+  onSuccess: async (value) => { dirty.value = false; items.value = JSON.parse(JSON.stringify(value.gallery || [])); queryClient.setQueryData(['admin', 'site-settings'], value); await queryClient.invalidateQueries({ queryKey: ['public', 'site'] }); feedback.value = '首页图片墙已保存。'; failed.value = false; notifyAdmin(feedback.value) },
+  onError: (error) => { feedback.value = error instanceof Error ? error.message : '保存失败，请重试。'; failed.value = true; notifyAdmin(feedback.value, 'error') },
 })
-const upload = useMutation({ mutationFn: (file: File) => uploadAdminMedia(file), onSuccess: async (image) => { add(image); await queryClient.invalidateQueries({ queryKey: ['admin', 'media'] }) }, onError: (error) => { feedback.value = error instanceof Error ? error.message : '上传失败'; failed.value = true } })
+const upload = useMutation({ mutationFn: (file: File) => uploadAdminMedia(file), onSuccess: async (image) => { add(image); notifyAdmin('图片已上传并添加到图片墙。'); await queryClient.invalidateQueries({ queryKey: ['admin', 'media'] }) }, onError: (error) => { feedback.value = error instanceof Error ? error.message : '上传失败'; failed.value = true; notifyAdmin(feedback.value, 'error') } })
 function uploadFile(event: Event): void {
   const input = event.target as HTMLInputElement
   if (input.files?.[0]) upload.mutate(input.files[0])
   input.value = ''
+}
+async function removeItem(index: number): Promise<void> {
+  const item = items.value[index]
+  if (!item) return
+  if (await confirmAdminAction({ title: '从首页图片墙移除？', message: '图片文件仍保留在媒体库中，只会解除它在首页图片墙中的展示。', confirmLabel: '移除图片' })) {
+    items.value.splice(index, 1)
+    dirty.value = true
+  }
 }
 </script>
 
@@ -67,7 +76,7 @@ function uploadFile(event: Event): void {
           <p v-if="!items.length" class="muted-copy">尚未添加图片。从右侧媒体库选择；保存空列表可清空首页图片墙。</p>
           <article v-for="(item, index) in items" :key="`${item.mediaId}-${index}`" class="gallery-edit-item">
             <img v-if="mediaUrl(item)" :src="mediaUrl(item)" :alt="item.title" loading="lazy" /><div v-else class="gallery-media-id">媒体 {{ item.mediaId }}</div>
-            <div class="gallery-fields"><label>标题<input v-model="item.title" maxlength="160" @input="dirty = true" /></label><label>说明<textarea v-model="item.description" rows="2" maxlength="500" @input="dirty = true" /></label><label class="gallery-enabled"><input v-model="item.enabled" type="checkbox" @change="dirty = true" />在首页展示</label><div class="gallery-item-actions"><button type="button" :disabled="index === 0" @click="move(index, -1)">上移</button><button type="button" :disabled="index === items.length - 1" @click="move(index, 1)">下移</button><button type="button" @click="items.splice(index, 1); dirty = true">移除</button></div></div>
+            <div class="gallery-fields"><label>标题<input v-model="item.title" maxlength="160" @input="dirty = true" /></label><label>说明<textarea v-model="item.description" rows="2" maxlength="500" @input="dirty = true" /></label><label class="gallery-enabled"><input v-model="item.enabled" type="checkbox" @change="dirty = true" />在首页展示</label><div class="gallery-item-actions"><button type="button" :disabled="index === 0" @click="move(index, -1)">上移</button><button type="button" :disabled="index === items.length - 1" @click="move(index, 1)">下移</button><button type="button" @click="removeItem(index)">移除</button></div></div>
           </article>
         </section>
         <section class="admin-panel gallery-picker" aria-label="选择媒体">

@@ -3,12 +3,13 @@ import { computed, ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useRoute, useRouter } from 'vue-router'
 import { getCurrentAdmin, logoutAdmin } from '@/services/api/adminApi'
+import { confirmAdminAction, notifyAdmin } from '@/features/admin/feedback'
 
 const route = useRoute()
 const router = useRouter()
 const queryClient = useQueryClient()
 const sidebarOpen = ref(false)
-const currentAdmin = useQuery({ queryKey: ['admin', 'current'], queryFn: getCurrentAdmin, staleTime: 30_000 })
+const currentAdmin = useQuery({ queryKey: ['admin', 'current'], queryFn: getCurrentAdmin, staleTime: 5 * 60_000 })
 const pageTitle = computed(() => ({
   'admin-dashboard': '仪表盘', 'admin-posts': '文章管理', 'admin-post-create': '新建文章',
   'admin-post-edit': '编辑文章', 'admin-taxonomy': '分类与标签', 'admin-comments': '评论审核',
@@ -17,8 +18,12 @@ const pageTitle = computed(() => ({
 }[String(route.name)] || '内容工作室'))
 const logout = useMutation({
   mutationFn: logoutAdmin,
-  onSuccess: () => { queryClient.clear(); void router.replace({ name: 'admin-login' }) },
+  onSuccess: () => { queryClient.clear(); notifyAdmin('已安全退出管理员账号。'); void router.replace({ name: 'home' }) },
+  onError: (error) => notifyAdmin(error instanceof Error ? error.message : '退出失败，请稍后重试。', 'error'),
 })
+async function confirmLogout(): Promise<void> {
+  if (await confirmAdminAction({ title: '退出管理员账号？', message: '退出后仍可浏览前台；下次进入后台时需要重新验证。', confirmLabel: '退出登录' })) logout.mutate()
+}
 </script>
 
 <template>
@@ -46,7 +51,7 @@ const logout = useMutation({
       <div class="adm-sidebar-user">
         <div class="adm-sidebar-avatar"><img src="/assets/img/favicon.png" alt="" aria-hidden="true" /></div>
         <div class="adm-sidebar-user-copy"><div class="adm-sidebar-username">{{ currentAdmin.data.value?.displayName || '管理员' }}</div><div class="adm-sidebar-role">内容管理员</div></div>
-        <button class="adm-sidebar-logout" type="button" title="退出登录" aria-label="退出登录" :disabled="logout.isPending.value" @click="logout.mutate()"><i class="fal fa-sign-out"></i></button>
+        <button class="adm-sidebar-logout" type="button" title="退出登录" aria-label="退出登录" :disabled="logout.isPending.value" @click="confirmLogout"><i class="fal fa-sign-out"></i></button>
       </div>
     </aside>
     <div class="adm-main">

@@ -5,6 +5,7 @@ import { useMutation } from '@tanstack/vue-query'
 import { useRoute, useRouter } from 'vue-router'
 import { ApiError } from '@/services/api/client'
 import { loginAdmin } from '@/services/api/adminApi'
+import { notifyAdmin } from '@/features/admin/feedback'
 
 const route = useRoute()
 const router = useRouter()
@@ -16,6 +17,7 @@ const login = useMutation({
   mutationFn: () => loginAdmin(username.value.trim(), password.value),
   onSuccess: (admin) => {
     queryClient.setQueryData(['admin', 'current'], admin)
+    notifyAdmin('登录成功，管理员会话将在 14 天内保持有效。')
     const target = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/admin') ? route.query.redirect : '/admin/posts'
     void router.replace(target)
   },
