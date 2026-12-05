@@ -289,6 +289,8 @@ body.interior-comic::after {
 .article-drawer-header { display: grid; gap: 10px; padding: 12px; border-bottom: 1px solid #555; }
 .article-drawer-intro h2 { margin: 0 0 4px; color: #fff; font-size: 16px; line-height: 1.4; }
 .article-drawer-intro p { margin: 0; color: #bfc0c8; font-size: 12px; line-height: 1.5; }
+.blog-detail-page.interior-comic .article-side-drawer .article-drawer-intro h2 { color: #fff !important; }
+.blog-detail-page.interior-comic .article-side-drawer .article-drawer-intro p { color: #d2d3da !important; }
 .article-drawer-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .article-drawer-tabs { display: flex; gap: 4px; min-width: 0; }
 .article-drawer-tabs button, .article-drawer-close { min-height: 34px; padding: 6px 9px; border: 1px solid #666; background: #17181d; color: #eee; font-size: 12px; white-space: nowrap; }
@@ -296,6 +298,8 @@ body.interior-comic::after {
 .article-drawer-close:hover, .article-drawer-tabs button:hover { border-color: #fff; }
 .article-toc, .article-side-content { max-height: calc(100vh - 180px); padding: 16px; overflow: auto; }
 .article-toc-summary, .article-side-description { margin: 0 0 14px; padding: 9px 10px; border-left: 2px solid #aaa; background: #18191e; color: #c9c9d0; font-size: 12px; line-height: 1.6; }
+.blog-detail-page.interior-comic .article-side-drawer .article-toc-summary,
+.blog-detail-page.interior-comic .article-side-drawer .article-side-description { color: #d2d3da !important; }
 .article-toc a { display: block; margin: 0 0 11px; padding: 2px 0 2px 10px; border-left: 2px solid transparent; color: #c8c8cf; font-size: 13px; line-height: 1.55; }
 .article-toc a.level-3 { padding-left: 22px; font-size: 12px; }
 .article-toc a.level-4 { padding-left: 34px; font-size: 12px; }
