@@ -125,7 +125,7 @@
                                             <tr>
                                                 <th>年龄</th>
                                                 <th class="table-space">:</th>
-                                                <td>自由记录者</td>
+                                                <td>21岁</td>
                                             </tr>
                                             <tr>
                                                 <th>语言</th>
