@@ -371,6 +371,7 @@ async function loadPost(postSlug: string) {
     const detail = await getPost(postSlug)
     post.value = detail
     document.title = `${detail.title} · 亿轨星途`
+    loading.value = false
     await buildToc()
     commentsLoading.value = true
     try {
