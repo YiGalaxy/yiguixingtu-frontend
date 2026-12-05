@@ -167,17 +167,26 @@
                             </button>
                             <template v-if="sidebarOpen">
                                 <header class="article-drawer-header">
-                                    <div class="article-drawer-tabs" role="tablist" aria-label="侧栏内容">
-                                        <button type="button" role="tab" :aria-selected="sidebarTab === 'toc'" @click="sidebarTab = 'toc'">文章目录</button>
-                                        <button type="button" role="tab" :aria-selected="sidebarTab === 'more'" @click="sidebarTab = 'more'">更多内容</button>
+                                    <div class="article-drawer-intro">
+                                        <h2>{{ sidebarTab === 'toc' ? '文章导航' : '更多内容' }}</h2>
+                                        <p v-if="sidebarTab === 'toc'">按章节快速定位到正文内容。</p>
+                                        <p v-else>搜索文章、查看相关文章或按分类继续阅读。</p>
                                     </div>
-                                    <button type="button" class="article-drawer-close" aria-label="收起文章侧栏" title="收起侧栏，展开阅读区域" @click="sidebarOpen = false">收起</button>
+                                    <div class="article-drawer-controls">
+                                        <div class="article-drawer-tabs" role="tablist" aria-label="侧栏内容">
+                                            <button type="button" role="tab" :aria-selected="sidebarTab === 'toc'" @click="sidebarTab = 'toc'">文章目录</button>
+                                            <button type="button" role="tab" :aria-selected="sidebarTab === 'more'" @click="sidebarTab = 'more'">更多内容</button>
+                                        </div>
+                                        <button type="button" class="article-drawer-close" aria-label="收起文章侧栏" title="收起侧栏，展开阅读区域" @click="sidebarOpen = false">收起</button>
+                                    </div>
                                 </header>
                                 <nav v-if="sidebarTab === 'toc'" class="article-toc" aria-label="文章目录">
-                                    <p v-if="!tocItems.length" class="article-muted">这篇文章没有小标题。</p>
+                                    <p v-if="tocItems.length" class="article-toc-summary">《{{ post?.title }}》共 {{ tocItems.length }} 个章节，点击标题可跳转。</p>
+                                    <p v-else class="article-muted">这篇文章没有小标题。</p>
                                     <a v-for="item in tocItems" :key="item.id" :href="`#${item.id}`" :class="[`level-${item.level}`, { 'is-current': activeHeading === item.id }]" @click.prevent="jumpToHeading(item.id)">{{ item.text }}</a>
                                 </nav>
                                 <div v-else class="article-side-content">
+                                    <p class="article-side-description">用关键词查找站内文章，或从最近文章和分类继续阅读。</p>
                                     <form class="article-side-search" role="search" @submit.prevent="searchArticles">
                                         <input v-model="searchText" type="search" placeholder="搜索文章" aria-label="搜索文章">
                                         <button type="submit" aria-label="开始搜索"><i class="fal fa-search" aria-hidden="true"></i></button>
