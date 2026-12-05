@@ -1,17 +1,7 @@
 (() => {
-  const root = document.querySelector('[data-featured-stories]');
-  if (!root) return;
-
-  const grid = root.querySelector('#featured-stories-grid');
-  const revealObserver = 'IntersectionObserver' in window
-    ? new IntersectionObserver((entries, observer) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
-      });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 })
-    : null;
+  let mountedRoot = null;
+  let mountSequence = 0;
+  let revealObserver = null;
   function escapeHTML(value) {
     return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
   }
@@ -46,27 +36,52 @@
     </article>`;
   }
 
-  function showPosts(posts) {
-    if (!posts.length) {
-      grid.innerHTML = '<p class="featured-stories-empty" role="status">还没有精选文章，稍后再来看看。</p>';
-      return;
+  function mountFeaturedStories() {
+    const root = document.querySelector('[data-featured-stories]');
+    if (!root || root === mountedRoot) return;
+    mountedRoot = root;
+    const sequence = ++mountSequence;
+    const grid = root.querySelector('#featured-stories-grid');
+    if (!grid) return;
+
+    revealObserver?.disconnect();
+    revealObserver = 'IntersectionObserver' in window
+      ? new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 })
+      : null;
+
+    function showPosts(posts) {
+      if (sequence !== mountSequence || !root.isConnected) return;
+      if (!posts.length) {
+        grid.innerHTML = '<p class="featured-stories-empty" role="status">还没有精选文章，稍后再来看看。</p>';
+        return;
+      }
+      grid.innerHTML = posts.slice(0, 6).map(renderCard).join('');
+      grid.querySelectorAll('[data-reveal]').forEach((card) => {
+        if (revealObserver) revealObserver.observe(card);
+        else card.classList.add('is-visible');
+      });
     }
-    grid.innerHTML = posts.slice(0, 6).map(renderCard).join('');
-    const cards = grid.querySelectorAll('[data-reveal]');
-    cards.forEach((card) => {
-      if (revealObserver) revealObserver.observe(card);
-      else card.classList.add('is-visible');
-    });
+
+    const readJson = (url) => fetch(url, { cache: 'no-store' }).then((response) => response.ok ? response.json() : Promise.reject(new Error('文章接口不可用'))).then((envelope) => envelope.data || envelope);
+    readJson('/api/site')
+      .then((site) => {
+        if (!Array.isArray(site.featuredPostSlugs)) return readJson('/api/posts?featured=true&size=6').then((page) => page.items || []);
+        if (!site.featuredPostSlugs.length) return [];
+        return Promise.all(site.featuredPostSlugs.map((slug) => readJson('/api/posts/' + encodeURIComponent(slug)).catch(() => null)))
+          .then((posts) => posts.filter(Boolean));
+      })
+      .then((posts) => showPosts(posts.map((post) => ({ ...post, date: post.publishedAt, image: post.coverUrl }))))
+      .catch(() => showPosts([]));
   }
 
-  const readJson = (url) => fetch(url).then((response) => response.ok ? response.json() : Promise.reject(new Error('文章接口不可用'))).then((envelope) => envelope.data || envelope);
-  readJson('/api/site')
-    .then((site) => {
-      if (!Array.isArray(site.featuredPostSlugs)) return readJson('/api/posts?featured=true&size=6').then((page) => page.items || []);
-      if (!site.featuredPostSlugs.length) return [];
-      return Promise.all(site.featuredPostSlugs.map((slug) => readJson('/api/posts/' + encodeURIComponent(slug)).catch(() => null)))
-        .then((posts) => posts.filter(Boolean));
-    })
-    .then((posts) => showPosts(posts.map((post) => ({ ...post, date: post.publishedAt, image: post.coverUrl }))))
-    .catch(() => showPosts([]));
+  window.addEventListener('legacy-page-mounted', (event) => {
+    if (event.detail?.bodyClass === 'homepage-comic-bg') mountFeaturedStories();
+  });
+  mountFeaturedStories();
 })();
