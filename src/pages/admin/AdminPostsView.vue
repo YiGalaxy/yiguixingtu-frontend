@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useQuery } from '@tanstack/vue-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AdminLayout from '@/layouts/AdminLayout.vue'
-import { getAdminPosts } from '@/services/api/adminApi'
+import { deleteAdminPost, getAdminPosts } from '@/services/api/adminApi'
+import { confirmAdminAction, notifyAdmin } from '@/features/admin/feedback'
 
 const route = useRoute()
 const router = useRouter()
+const queryClient = useQueryClient()
 const status = computed(() => typeof route.query.status === 'string' ? route.query.status : '')
 const searchValue = ref(typeof route.query.q === 'string' ? route.query.q : '')
 const postsQuery = useQuery({
@@ -14,6 +16,27 @@ const postsQuery = useQuery({
   queryFn: () => getAdminPosts({ page: Number(route.query.page) || 1, size: 12, status: status.value || undefined, q: typeof route.query.q === 'string' ? route.query.q : undefined }),
 })
 const errorMessage = computed(() => postsQuery.error.value instanceof Error ? postsQuery.error.value.message : '文章暂时无法加载。')
+const deleteMutation = useMutation({
+  mutationFn: deleteAdminPost,
+  onSuccess: async () => {
+    notifyAdmin('文章已删除。')
+    const currentPage = postsQuery.data.value
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['admin', 'posts'] }),
+      queryClient.invalidateQueries({ queryKey: ['admin', 'dashboard'] }),
+      queryClient.invalidateQueries({ queryKey: ['public', 'posts'] }),
+    ])
+    if (currentPage && currentPage.items.length === 1 && currentPage.page > 1) {
+      await router.replace({ query: { ...route.query, page: String(currentPage.page - 1) } })
+    }
+  },
+  onError: (error) => notifyAdmin(error instanceof Error ? error.message : '删除文章失败，请稍后重试。', 'error'),
+})
+
+async function confirmDelete(postId: number, title: string): Promise<void> {
+  const confirmed = await confirmAdminAction({ title: '永久删除这篇文章？', message: `即将删除“${title}”。此操作不可撤销，文章内容和关联数据将一并移除。`, confirmLabel: '永久删除' })
+  if (confirmed) deleteMutation.mutate(postId)
+}
 
 function applySearch(event: Event): void {
   event.preventDefault()
@@ -49,7 +72,7 @@ function setStatusFilter(value: string): void {
             <td>{{ post.category || '未分类' }}</td>
             <td><span class="status-badge" :class="`status-${post.status}`">{{ { draft: '草稿', published: '已发布', archived: '已归档' }[post.status] }}</span></td>
             <td><time :datetime="post.updatedAt">{{ new Date(post.updatedAt).toLocaleDateString('zh-CN') }}</time></td>
-            <td><RouterLink class="table-link" :to="`/admin/posts/${post.id}/edit`">编辑</RouterLink></td>
+            <td class="post-row-actions"><RouterLink class="table-link" :to="`/admin/posts/${post.id}/edit`">编辑</RouterLink><button class="taxonomy-delete" type="button" :disabled="deleteMutation.isPending.value" @click="confirmDelete(post.id, post.title)">删除</button></td>
           </tr></tbody>
         </table>
       </div>

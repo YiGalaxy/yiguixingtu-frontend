@@ -96,9 +96,13 @@ async function confirmDeleteTag(tag: Tag): Promise<void> {
       <div v-else-if="categoriesQuery.isError.value" class="admin-state admin-error" role="alert">分类读取失败。<button class="admin-secondary-button" type="button" @click="categoriesQuery.refetch()">重试</button></div>
       <p v-else-if="!categoriesQuery.data.value?.length" class="admin-state">还没有分类。</p>
       <div v-else class="taxonomy-list">
+        <div class="taxonomy-list-heading" aria-hidden="true"><span>分类名称</span><span>Slug</span><span>排序</span><span>状态</span><span>操作</span></div>
         <article v-for="category in categoryDrafts" :key="category.id" class="admin-panel taxonomy-item">
-          <label>名称<input v-model="category.name" maxlength="80" required /></label><label>Slug<input v-model="category.slug" maxlength="100" required /></label><label>描述<input v-model="category.description" maxlength="500" /></label><label>排序<input v-model.number="category.sortOrder" type="number" /></label><label class="taxonomy-enabled"><input v-model="category.enabled" type="checkbox" />启用</label>
-          <div class="taxonomy-actions"><button class="admin-secondary-button" type="button" :disabled="updateCategoryMutation.isPending.value" @click="saveCategory(category)">保存</button><button class="taxonomy-delete" type="button" :disabled="deleteCategoryMutation.isPending.value" @click="confirmDeleteCategory(category)">删除</button></div>
+          <label><span class="sr-only">分类名称</span><input v-model="category.name" maxlength="80" required aria-label="分类名称" /></label>
+          <label><span class="sr-only">Slug</span><input v-model="category.slug" maxlength="100" required aria-label="分类 Slug" /></label>
+          <label><span class="sr-only">排序</span><input v-model.number="category.sortOrder" type="number" aria-label="分类排序" /></label>
+          <label class="taxonomy-enabled"><input v-model="category.enabled" type="checkbox" />启用</label>
+          <div class="taxonomy-actions"><details class="taxonomy-description"><summary>描述</summary><label><span class="sr-only">分类描述</span><input v-model="category.description" maxlength="500" aria-label="分类描述" placeholder="分类简介（可选）" /></label></details><button class="admin-secondary-button" type="button" :disabled="updateCategoryMutation.isPending.value" @click="saveCategory(category)">保存</button><button class="taxonomy-delete" type="button" :disabled="deleteCategoryMutation.isPending.value" @click="confirmDeleteCategory(category)">删除</button></div>
         </article>
       </div>
     </section>
@@ -112,7 +116,8 @@ async function confirmDeleteTag(tag: Tag): Promise<void> {
       <div v-else-if="tagsQuery.isError.value" class="admin-state admin-error" role="alert">标签读取失败。<button class="admin-secondary-button" type="button" @click="tagsQuery.refetch()">重试</button></div>
       <p v-else-if="!tagsQuery.data.value?.length" class="admin-state">还没有标签。</p>
       <div v-else class="taxonomy-list">
-        <article v-for="tag in tagDrafts" :key="tag.id" class="admin-panel taxonomy-item taxonomy-tag-item"><label>名称<input v-model="tag.name" maxlength="80" required /></label><label>Slug<input v-model="tag.slug" maxlength="100" required /></label><label>描述<input v-model="tag.description" maxlength="500" /></label><label>排序<input v-model.number="tag.sortOrder" type="number" /></label><label class="taxonomy-enabled"><input v-model="tag.enabled" type="checkbox" :aria-label="tag.enabled ? '停用标签' : '启用标签'" /><span>{{ tag.enabled ? '已启用 · 点选停用' : '已停用 · 点选启用' }}</span></label><div class="taxonomy-actions"><button class="admin-secondary-button" type="button" :disabled="updateTagMutation.isPending.value" @click="saveTag(tag)">保存</button><button class="taxonomy-delete" type="button" :disabled="deleteTagMutation.isPending.value" @click="confirmDeleteTag(tag)">删除</button></div></article>
+        <div class="taxonomy-list-heading" aria-hidden="true"><span>标签名称</span><span>Slug</span><span>排序</span><span>状态</span><span>操作</span></div>
+        <article v-for="tag in tagDrafts" :key="tag.id" class="admin-panel taxonomy-item taxonomy-tag-item"><label><span class="sr-only">标签名称</span><input v-model="tag.name" maxlength="80" required aria-label="标签名称" /></label><label><span class="sr-only">Slug</span><input v-model="tag.slug" maxlength="100" required aria-label="标签 Slug" /></label><label><span class="sr-only">排序</span><input v-model.number="tag.sortOrder" type="number" aria-label="标签排序" /></label><label class="taxonomy-enabled"><input v-model="tag.enabled" type="checkbox" :aria-label="tag.enabled ? '停用标签' : '启用标签'" />启用</label><div class="taxonomy-actions"><details class="taxonomy-description"><summary>描述</summary><label><span class="sr-only">标签描述</span><input v-model="tag.description" maxlength="500" aria-label="标签描述" placeholder="标签简介（可选）" /></label></details><button class="admin-secondary-button" type="button" :disabled="updateTagMutation.isPending.value" @click="saveTag(tag)">保存</button><button class="taxonomy-delete" type="button" :disabled="deleteTagMutation.isPending.value" @click="confirmDeleteTag(tag)">删除</button></div></article>
       </div>
     </section>
   </AdminLayout>

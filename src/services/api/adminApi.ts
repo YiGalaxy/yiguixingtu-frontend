@@ -38,6 +38,10 @@ export function updateAdminPost(postId: number, data: PostWrite): Promise<AdminP
   return apiRequest<AdminPost>(`/api/admin/posts/${postId}`, { method: 'PUT', body: JSON.stringify(data) })
 }
 
+export function deleteAdminPost(postId: number): Promise<void> {
+  return apiRequest<void>(`/api/admin/posts/${postId}`, { method: 'DELETE' })
+}
+
 export function updateAdminPostStatus(postId: number, status: PostWrite['status'], publishedAt?: string): Promise<AdminPost> {
   return apiRequest<AdminPost>(`/api/admin/posts/${postId}/status`, { method: 'PATCH', body: JSON.stringify({ status, publishedAt }) })
 }

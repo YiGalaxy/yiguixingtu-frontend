@@ -237,15 +237,24 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .taxonomy-section { margin-top: 2rem; }
 .taxonomy-section > .section-heading { margin-bottom: .8rem; }
 .taxonomy-section .section-heading h2 { font-size: 1.3rem; }
-.taxonomy-create, .taxonomy-item { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: .8rem; padding: 1rem; }
+.taxonomy-create { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: .8rem; padding: 1rem; }
 .taxonomy-create { grid-template-columns: minmax(8rem, 1fr) minmax(8rem, 1fr) minmax(12rem, 2fr) minmax(5rem, .5fr) auto auto; }
 .taxonomy-tag-create { grid-template-columns: minmax(8rem, 1fr) minmax(8rem, 1fr) auto; }
-.taxonomy-item { margin-top: .65rem; }
+.taxonomy-list { display: grid; gap: .4rem; }
+.taxonomy-list-heading, .taxonomy-item { display: grid; grid-template-columns: minmax(8rem, 1.2fr) minmax(8rem, 1fr) 5.5rem 6rem minmax(12rem, auto); align-items: center; gap: .65rem; }
+.taxonomy-list-heading { padding: .1rem .8rem .25rem; color: var(--muted); font-size: .72rem; }
+.taxonomy-item { margin: 0; padding: .55rem .8rem; }
 .taxonomy-item label, .taxonomy-create label { display: grid; min-width: 0; gap: .4rem; color: #d7d3dd; font-size: .78rem; }
 .taxonomy-item input:not([type="checkbox"]), .taxonomy-create input:not([type="checkbox"]) { width: 100%; min-width: 0; min-height: 40px; padding: .55rem .6rem; border: 1px solid var(--line); background: #0c0b10; color: var(--ink); }
+.taxonomy-item input:not([type="checkbox"]) { min-height: 34px; padding: .35rem .5rem; }
 .taxonomy-enabled { display: flex !important; min-height: 40px; align-items: center; gap: .45rem !important; white-space: nowrap; }
+.taxonomy-item .taxonomy-enabled { min-height: 34px; }
 .taxonomy-enabled input { accent-color: var(--accent-strong); }
 .taxonomy-actions { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; }
+.taxonomy-actions .admin-secondary-button, .taxonomy-actions .taxonomy-delete { min-height: 34px; padding: .35rem .55rem; white-space: nowrap; }
+.taxonomy-description { position: relative; }
+.taxonomy-description summary { color: #d7d0ed; cursor: pointer; font-size: .76rem; white-space: nowrap; }
+.taxonomy-description label { position: absolute; z-index: 3; top: calc(100% + .4rem); right: 0; width: min(18rem, 70vw); padding: .65rem; border: 1px solid var(--line); background: #17151d; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
 .taxonomy-delete { min-height: 40px; padding: .5rem .7rem; border: 1px solid rgba(212, 156, 165, .35); background: transparent; color: #e2b8bf; cursor: pointer; }
 .taxonomy-delete:disabled, .taxonomy-actions button:disabled { opacity: .5; cursor: wait; }
 .taxonomy-contract-note { margin: -.2rem 0 .8rem; }
@@ -311,6 +320,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .admin-table td { color: #d6d3dc; font-size: .84rem; }
 .admin-table td strong, .admin-table td small { display: block; }
 .admin-table td small { max-width: 28rem; margin-top: .3rem; overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+.admin-table .post-row-actions { display: flex; align-items: center; gap: .7rem; }
 .status-badge { display: inline-flex; padding: .25rem .45rem; border: 1px solid var(--line); border-radius: 2px; font-size: .72rem; }
 .status-draft { color: #b9b3c5; }
 .status-published { border-color: rgba(157, 140, 255, .4); color: #d1c8ff; }
@@ -401,7 +411,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .contact-aside { position: static; }
   .settings-row { grid-template-columns: 1fr; }
   .settings-item-row { grid-template-columns: 1fr; }
-  .taxonomy-create, .taxonomy-item, .taxonomy-tag-create { grid-template-columns: 1fr; }
+  .taxonomy-create, .taxonomy-tag-create { grid-template-columns: 1fr; }
+  .taxonomy-list-heading { display: none; }
+  .taxonomy-item { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .taxonomy-actions { grid-column: 1 / -1; justify-content: flex-start; }
   .taxonomy-actions { justify-content: flex-start; }
   .editor-side-column { position: static; }
   .editor-page-heading .heading-actions { width: 100%; }
