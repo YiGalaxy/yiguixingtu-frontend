@@ -33,7 +33,7 @@ function onFileChange(event: Event): void {
 }
 function applySearch(): void { page.value = 1; search.value = searchInput.value.trim() }
 async function confirmDelete(id: number): Promise<void> {
-  if (await confirmAdminAction({ title: '删除这张图片？', message: '如果文章或首页图片墙仍在使用，服务器会阻止删除。删除后无法从媒体库恢复。', confirmLabel: '删除图片' })) deleteMutation.mutate(id)
+  if (await confirmAdminAction({ title: '删除这张图片？', message: '删除时会自动从首页图片墙移除对应项。仍被文章用作封面的图片需要先在文章编辑页更换封面。删除后无法恢复。', confirmLabel: '删除图片' })) deleteMutation.mutate(id)
 }
 </script>
 
