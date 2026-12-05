@@ -141,7 +141,7 @@
                                 <h5 class="pl-footer-widget-title mb-40">留言</h5>
                                 <div class="pl-footer-widget-contact mb-15 pl-location">
                                     <span>常住：</span>
-                                    <p>中国·杭州</p>
+                                    <p>四川</p>
                                 </div>
                                 <div class="pl-footer-widget-contact mb-15 pl-phone">
                                     <span>联系：</span>
@@ -150,7 +150,7 @@
                                 </div>
                                 <div class="pl-footer-widget-contact pl-email">
                                     <span>邮筱：</span>
-                                    <a href="mailto:hello@zijiandaily.cn">hello@zijiandaily.cn</a>
+                                    <a href="mailto:2175548220@qq.com">2175548220@qq.com</a>
                                 </div>
                             </div>
                         </div>

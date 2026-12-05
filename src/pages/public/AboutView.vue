@@ -214,10 +214,10 @@
                                 <div class="pl-section about-contact-block wow fadeInUp" data-wow-delay="0.4s">
                                     <h3 class="pl-about-block-title mb-25">找到我</h3>
                                     <p class="pl-section-text mb-15">
-                                        常住杭州。如果你也喜欢慢一点的生活，欢迎来信聊聊读过的书、走过的路。
+                                        常住四川。如果你也喜欢慢一点的生活，欢迎来信聊聊读过的书、走过的路。
                                     </p>
                                     <div class="about-contact-actions">
-                                        <a href="mailto:hello@zijiandaily.cn" class="pl-theme-btn">hello@zijiandaily.cn</a>
+                                        <a href="mailto:2175548220@qq.com" class="pl-theme-btn">2175548220@qq.com</a>
                                         <a href="/contact" class="pl-theme-btn about-contact-alt">给我留言</a>
                                     </div>
                                 </div>
@@ -278,7 +278,7 @@
                                 <h5 class="pl-footer-widget-title mb-40">留言</h5>
                                 <div class="pl-footer-widget-contact mb-15 pl-location">
                                     <span>常住：</span>
-                                    <p>中国·杭州</p>
+                                    <p>四川</p>
                                 </div>
                                 <div class="pl-footer-widget-contact mb-15 pl-phone">
                                     <span>联系：</span>
@@ -287,7 +287,7 @@
                                 </div>
                                 <div class="pl-footer-widget-contact pl-email">
                                     <span>邮箱：</span>
-                                    <a href="mailto:hello@zijiandaily.cn">hello@zijiandaily.cn</a>
+                                    <a href="mailto:2175548220@qq.com">2175548220@qq.com</a>
                                 </div>
                             </div>
                         </div>

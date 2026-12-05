@@ -5,8 +5,8 @@ import { getSite } from '@/services/api/publicApi'
 import SocialLinks from '@/components/SocialLinks.vue'
 
 const site = useQuery({ queryKey: ['public', 'site'], queryFn: getSite })
-const location = computed(() => site.data.value?.location?.trim() || '欢迎来信交流')
-const contactEmail = computed(() => site.data.value?.contactEmail?.trim() || '')
+const location = computed(() => site.data.value?.location?.trim() || '常住四川，偶尔去旅行')
+const contactEmail = computed(() => site.data.value?.contactEmail?.trim() || '2175548220@qq.com')
 </script>
 
 <template>

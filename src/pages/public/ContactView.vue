@@ -119,7 +119,7 @@
                                     </div>
                                     <div class="contact-info-content-2">
                                         <h4 class="title">写信给我</h4>
-                                        <p>常住杭州 <br> 偶尔去旅行</p>
+                                        <p>常住四川 <br> 偶尔去旅行</p>
                                     </div>
                                 </div>
                             </div>
@@ -131,7 +131,7 @@
                                     <div class="contact-info-content-2">
                                         <h4 class="title">联系方式</h4>
                                             <a href="/contact#api-contact-form">欢迎通过留言联系我</a>
-                                            <a href="mailto:hello@zijiandaily.cn">也可以直接发邮件</a>
+                                            <a href="mailto:2175548220@qq.com">也可以直接发邮件</a>
                                     </div>
                                 </div>
                             </div>
@@ -142,7 +142,7 @@
                                     </div>
                                     <div class="contact-info-content-2">
                                         <h4 class="title">电子邮箱</h4>
-                                            <a href="mailto:hello@zijiandaily.cn">hello@zijiandaily.cn</a>
+                                            <a href="mailto:2175548220@qq.com">2175548220@qq.com</a>
                                             <p>来信通常一两天内回复</p>
                                     </div>
                                 </div>
@@ -152,7 +152,7 @@
                     <div class="row">
                         <div class="col-xl-7">
                             <div class="contact-form-2 mb-70 wow fadeInUp" data-wow-delay="0.1s">
-                                <h2 class="contact-form-title">给林屿留句话</h2>
+                                <h2 class="contact-form-title">给我留句话</h2>
                                 <form action="/" id="api-contact-form">
                                     <div class="row">
                                         <div class="col-xl-6 col-lg-6 col-md-6">
@@ -190,7 +190,7 @@
                                         如果是比较长的内容，也欢迎直接发邮件给我，回复会更快一些。
                                     </p>
                                     <div class="contact-aside-actions">
-                                        <a href="mailto:hello@zijiandaily.cn" class="pl-theme-btn">发邮件</a>
+                                        <a href="mailto:2175548220@qq.com" class="pl-theme-btn">发邮件</a>
                                         <a href="/about" class="pl-theme-btn contact-aside-alt">先了解我</a>
                                     </div>
                                 </div>
@@ -249,7 +249,7 @@
                                 <h5 class="pl-footer-widget-title mb-40">留言</h5>
                                 <div class="pl-footer-widget-contact mb-15 pl-location">
                                     <span>常住：</span>
-                                    <p>中国·杭州</p>
+                                    <p>四川</p>
                                 </div>
                                 <div class="pl-footer-widget-contact mb-15 pl-phone">
                                     <span>联系：</span>
@@ -258,7 +258,7 @@
                                 </div>
                                 <div class="pl-footer-widget-contact pl-email">
                                     <span>邮筱：</span>
-                                    <a href="mailto:hello@zijiandaily.cn">hello@zijiandaily.cn</a>
+                                    <a href="mailto:2175548220@qq.com">2175548220@qq.com</a>
                                 </div>
                             </div>
                         </div>
