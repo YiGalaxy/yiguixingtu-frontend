@@ -122,7 +122,6 @@
                                     <div class="pl-blog-details-content">
                                         <div class="pl-blog-details-content-meta article-detail-meta">
                                             <span><i class="fal fa-calendar-alt" aria-hidden="true"></i>{{ formatDate(post.publishedAt) }}</span>
-                                            <span><i class="fal fa-clock" aria-hidden="true"></i>{{ post.readMinutes }} 分钟阅读</span>
                                             <a :href="`/blog?category=${encodeURIComponent(post.categorySlug || '')}`">{{ post.category }}</a>
                                         </div>
                                         <h1 class="pl-blog-details-content-title article-detail-title">{{ post.title }}</h1>

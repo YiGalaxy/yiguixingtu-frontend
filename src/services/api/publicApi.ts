@@ -25,7 +25,6 @@ export interface PublicPost {
   tags: string[]
   coverUrl: string
   publishedAt: string
-  readMinutes: number
   authorName: string
 }
 
@@ -227,8 +226,7 @@ export interface PostFilters {
   size?: number
   category?: string
   q?: string
-  duration?: 'all' | 'short' | 'medium' | 'long'
-  sort?: 'newest' | 'oldest' | 'shortest' | 'longest' | 'title'
+  sort?: 'newest' | 'oldest' | 'title'
   featured?: boolean
 }
 

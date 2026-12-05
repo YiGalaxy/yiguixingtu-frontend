@@ -15,7 +15,7 @@ describe('admin API services', () => {
       if (String(input).includes('/csrf')) {
         return new Response(JSON.stringify({ code: 'OK', message: '成功', traceId: 'csrf', data: { headerName: 'X-XSRF-TOKEN', token: 'csrf-test' } }), { status: 200 })
       }
-      return new Response(JSON.stringify({ code: 'OK', message: '成功', traceId: 'create', data: { id: 41, slug: 'sample', title: '测试', excerpt: '', category: '', tags: [], coverUrl: '', publishedAt: '2026-12-04T00:00:00Z', readMinutes: 1, authorName: '管理员', bodyMarkdown: '正文', status: 'draft', visibility: 'public', updatedAt: '2026-12-04T00:00:00Z' } }), { status: 201 })
+      return new Response(JSON.stringify({ code: 'OK', message: '成功', traceId: 'create', data: { id: 41, slug: 'sample', title: '测试', excerpt: '', category: '', tags: [], coverUrl: '', publishedAt: '2026-12-04T00:00:00Z', authorName: '管理员', bodyMarkdown: '正文', status: 'draft', visibility: 'public', updatedAt: '2026-12-04T00:00:00Z' } }), { status: 201 })
     })
     vi.stubGlobal('fetch', fetchMock)
 
@@ -48,7 +48,7 @@ describe('admin API services', () => {
       requests.push({ url, init })
       const data = url.endsWith('/csrf')
         ? { headerName: 'X-XSRF-TOKEN', token: 'csrf-publish' }
-        : { id: 5, slug: 'story', title: '故事', excerpt: '', category: '', tags: [], coverUrl: '', publishedAt: '2026-12-04T00:00:00Z', readMinutes: 1, authorName: '管理员', bodyMarkdown: '正文', status: 'published', visibility: 'public', updatedAt: '2026-12-04T00:00:00Z' }
+        : { id: 5, slug: 'story', title: '故事', excerpt: '', category: '', tags: [], coverUrl: '', publishedAt: '2026-12-04T00:00:00Z', authorName: '管理员', bodyMarkdown: '正文', status: 'published', visibility: 'public', updatedAt: '2026-12-04T00:00:00Z' }
       return new Response(JSON.stringify({ code: 'OK', message: '成功', traceId: 'publish', data }), { status: 200 })
     })
     vi.stubGlobal('fetch', fetchMock)

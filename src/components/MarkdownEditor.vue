@@ -132,7 +132,7 @@ async function uploadImages(): Promise<void> {
       <div v-show="mode !== 'preview'" class="md-source-pane"><div class="md-pane-label">MARKDOWN <span>可拖入或粘贴图片</span></div><textarea id="post-body" ref="source" :value="modelValue" class="md-textarea" :wrap="wrap ? 'soft' : 'off'" aria-label="Markdown 正文" spellcheck="false" placeholder="从这里开始写作…&#10;&#10;## 标题&#10;支持拖入图片、粘贴图片以及工具栏快捷插入。" @input="emit('update:modelValue', ($event.target as HTMLTextAreaElement).value)" @select="rememberSelection" @click="rememberSelection" @keyup="rememberSelection" @paste="onPaste" /></div>
       <div v-show="mode !== 'edit'" class="md-preview-pane"><div class="md-pane-label">实时预览</div><div class="md-preview-content"><MarkdownContent v-if="preview.trim()" :markdown="preview" /><div v-else class="md-preview-empty">开始写作后，预览会在这里同步显示。</div></div></div>
     </div>
-    <footer class="md-status"><span>{{ wordCount.toLocaleString('zh-CN') }} 字 · 约 {{ Math.max(1, Math.ceil(wordCount / 400)) }} 分钟阅读</span><span>Ctrl / ⌘ + S 保存草稿</span></footer>
+    <footer class="md-status"><span>{{ wordCount.toLocaleString('zh-CN') }} 字</span><span>Ctrl / ⌘ + S 保存草稿</span></footer>
     <p v-if="message" class="md-upload-message" role="status">{{ message }}</p>
     <div v-if="dragging" class="md-drop-hint">松开鼠标，上传并插入图片</div>
   </section>

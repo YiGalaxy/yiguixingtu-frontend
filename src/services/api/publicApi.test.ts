@@ -4,14 +4,14 @@ import { getPosts, submitPublicMessage } from './publicApi'
 afterEach(() => vi.unstubAllGlobals())
 
 describe('public API client', () => {
-  it('serializes the frozen list filters and unwraps the API envelope', async () => {
+  it('serializes the list filters without a reading-duration parameter', async () => {
     const fetchMock = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({
       code: 'OK', message: '成功', traceId: 'test-1',
       data: { items: [], page: 2, size: 9, total: 0 },
     }), { status: 200, headers: { 'Content-Type': 'application/json' } }))
     vi.stubGlobal('fetch', fetchMock)
 
-    const result = await getPosts({ page: 2, size: 9, category: 'reading', q: '旧书', duration: 'short', sort: 'oldest' })
+    const result = await getPosts({ page: 2, size: 9, category: 'reading', q: '旧书', sort: 'oldest' })
 
     expect(result).toEqual({ items: [], page: 2, size: 9, total: 0 })
     const request = fetchMock.mock.calls[0][0]
@@ -19,7 +19,7 @@ describe('public API client', () => {
     expect(url.pathname).toBe('/api/posts')
     expect(url.searchParams.get('category')).toBe('reading')
     expect(url.searchParams.get('q')).toBe('旧书')
-    expect(url.searchParams.get('duration')).toBe('short')
+    expect(url.searchParams.has('duration')).toBe(false)
     expect(url.searchParams.get('sort')).toBe('oldest')
     expect(fetchMock.mock.calls[0][1]?.credentials).toBe('same-origin')
   })

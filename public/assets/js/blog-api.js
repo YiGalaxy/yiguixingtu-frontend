@@ -16,7 +16,7 @@
 
   function normalizePost(post) {
     return { ...post, image: post.coverUrl || post.image || '', date: post.publishedAt || post.date || '',
-      read_minutes: post.readMinutes ?? post.read_minutes ?? 1, category_slug: post.categorySlug || post.category_slug || '',
+      category_slug: post.categorySlug || post.category_slug || '',
       author: post.authorName || post.author || '林屿' };
   }
 
@@ -111,9 +111,7 @@
     meta.className = 'pl-blog-item-content-meta mb-10';
     const date = document.createElement('span');
     date.textContent = `${post.date} · ${post.category}`;
-    const reading = document.createElement('p');
-    reading.textContent = `${post.read_minutes} 分钟阅读`;
-    meta.append(date, reading);
+    meta.append(date);
 
     const heading = document.createElement('h4');
     heading.className = 'pl-blog-item-content-title mb-25';
@@ -144,7 +142,7 @@
     const date = document.createElement('span');
     date.textContent = post.date;
     const category = document.createElement('span');
-    category.textContent = `${post.category} · ${post.read_minutes} 分钟阅读`;
+    category.textContent = post.category;
     meta.append(date, category);
     const inner = document.createElement('div');
     inner.className = 'pl-blog-box-content-inner';
@@ -250,18 +248,12 @@
     const keyword = filters.query.trim().toLocaleLowerCase();
     return posts.filter((post) => {
       if (category && postCategorySlug(post) !== category) return false;
-      const minutes = Number(post.read_minutes) || 0;
-      if (filters.duration === 'short' && (!minutes || minutes > 5)) return false;
-      if (filters.duration === 'medium' && (minutes < 6 || minutes > 10)) return false;
-      if (filters.duration === 'long' && minutes <= 10) return false;
       if (!keyword) return true;
       return [post.title, post.excerpt, post.category, post.author, ...(post.tags || [])]
         .some((value) => String(value || '').toLocaleLowerCase().includes(keyword));
     }).sort((a, b) => {
       switch (filters.sort) {
         case 'oldest': return dateValue(a.date) - dateValue(b.date);
-        case 'shortest': return (Number(a.read_minutes) || 0) - (Number(b.read_minutes) || 0);
-        case 'longest': return (Number(b.read_minutes) || 0) - (Number(a.read_minutes) || 0);
         case 'title': return String(a.title || '').localeCompare(String(b.title || ''), 'zh-CN');
         default: return dateValue(b.date) - dateValue(a.date);
       }
@@ -272,8 +264,7 @@
     params = new URLSearchParams(window.location.search);
     if (filters.query) params.set('q', filters.query);
     else params.delete('q');
-    if (filters.duration !== 'all') params.set('duration', filters.duration);
-    else params.delete('duration');
+    params.delete('duration');
     if (filters.sort !== 'newest') params.set('sort', filters.sort);
     else params.delete('sort');
     params.delete('page');
@@ -285,16 +276,13 @@
     const form = document.getElementById('blog-filter-form');
     if (!form) return;
     const queryInput = form.elements.namedItem('q');
-    const durationInput = form.elements.namedItem('duration');
     const sortInput = form.elements.namedItem('sort');
     queryInput.value = params.get('q') || '';
-    durationInput.value = params.get('duration') || 'all';
     sortInput.value = params.get('sort') || 'newest';
 
     const apply = () => {
       const filters = {
         query: queryInput.value,
-        duration: durationInput.value,
         sort: sortInput.value,
       };
       syncBlogFilterParams(filters);
@@ -309,7 +297,6 @@
       window.clearTimeout(filterTimer);
       filterTimer = window.setTimeout(apply, 250);
     });
-    durationInput.addEventListener('change', apply);
     sortInput.addEventListener('change', apply);
   }
 
@@ -317,11 +304,9 @@
     const container = document.getElementById('api-grid-posts');
     if (!container) return;
     const queryInput = document.getElementById('blog-search-input');
-    const durationInput = document.getElementById('blog-duration-filter');
     const sortInput = document.getElementById('blog-sort-select');
     const activeFilters = filters || {
       query: queryInput?.value || '',
-      duration: durationInput?.value || 'all',
       sort: sortInput?.value || 'newest',
     };
     const status = document.getElementById('blog-results-count');
@@ -441,7 +426,7 @@
         imageWrap?.setAttribute('hidden', '');
       }
       const meta = document.getElementById('api-post-meta');
-      if (meta) meta.lastElementChild.textContent = `${post.read_minutes} 分钟阅读 · ${post.category}`;
+      if (meta) meta.lastElementChild.textContent = post.category;
       const paragraphs = document.getElementById('api-post-paragraphs');
       paragraphs.classList.add('markdown-content');
       paragraphs.innerHTML = window.renderArticleMarkdown(post.bodyMarkdown || post.body || '');

@@ -28,7 +28,7 @@
     return `<article class="featured-story-card panel-${index + 1}" data-reveal style="--reveal-index: ${index}">
       <a class="featured-story-image-link${image ? '' : ' is-empty'}" href="${href}" tabindex="-1" aria-hidden="true">${image ? `<img class="featured-story-image" src="${escapeHTML(image)}" alt="" loading="lazy">` : '<span class="featured-story-image-placeholder"></span>'}</a>
       <div class="featured-story-body">
-        <div class="featured-story-meta"><span class="featured-story-category">${escapeHTML(post.category || '随笔')}</span><span>${escapeHTML(date)}</span><span>${escapeHTML(post.read_minutes || 5)} 分钟</span></div>
+        <div class="featured-story-meta"><span class="featured-story-category">${escapeHTML(post.category || '随笔')}</span><span>${escapeHTML(date)}</span></div>
         <h3 class="featured-story-title"><a href="${href}">${escapeHTML(post.title)}</a></h3>
         <p class="featured-story-excerpt">${escapeHTML(post.excerpt || post.summary || '')}</p>
         <div class="featured-story-footer"><span>林屿 · 字间日常</span><a href="${href}" aria-label="阅读文章：${escapeHTML(post.title)}">↗</a></div>
@@ -58,6 +58,6 @@
       return Promise.all(site.featuredPostSlugs.map((slug) => readJson('/api/posts/' + encodeURIComponent(slug)).catch(() => null)))
         .then((posts) => posts.filter(Boolean));
     })
-    .then((posts) => showPosts(posts.map((post) => ({ ...post, date: post.publishedAt, read_minutes: post.readMinutes, image: post.coverUrl }))))
+    .then((posts) => showPosts(posts.map((post) => ({ ...post, date: post.publishedAt, image: post.coverUrl }))))
     .catch(() => showPosts([]));
 })();

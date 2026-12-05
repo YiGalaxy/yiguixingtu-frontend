@@ -121,21 +121,10 @@
                             <input id="blog-search-input" name="q" type="search" placeholder="搜索文章标题、摘要或分类…" autocomplete="off">
                         </label>
                         <label class="blog-filter-select">
-                            <span class="visually-hidden">筛选阅读时长</span>
-                            <select id="blog-duration-filter" name="duration" aria-label="筛选阅读时长">
-                                <option value="all">全部时长</option>
-                                <option value="short">5 分钟以内</option>
-                                <option value="medium">6–10 分钟</option>
-                                <option value="long">10 分钟以上</option>
-                            </select>
-                        </label>
-                        <label class="blog-filter-select">
                             <span class="visually-hidden">文章排序方式</span>
                             <select id="blog-sort-select" name="sort" aria-label="文章排序方式">
                                 <option value="newest">最新发布</option>
                                 <option value="oldest">最早发布</option>
-                                <option value="shortest">阅读时间从短到长</option>
-                                <option value="longest">阅读时间从长到短</option>
                                 <option value="title">标题顺序</option>
                             </select>
                         </label>
