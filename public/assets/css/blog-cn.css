@@ -253,7 +253,7 @@ html[lang="zh-CN"] body { font-family: "Microsoft YaHei", "PingFang SC", "Noto S
   font-weight: 700;
   text-shadow: 1px 1px 0 #000;
 }
-.comic-hero-panel .pl-banner-social-icon a {
+.comic-hero-panel .pl-banner-social-icon :is(a, .social-account-trigger) {
   color: #fff;
   -webkit-text-fill-color: #fff;
   background: none;

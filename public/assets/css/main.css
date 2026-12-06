@@ -2244,7 +2244,7 @@ i[class^=flaticon-]:before, i[class*=" flaticon-"]:before {
   background: var(--clr-common-white);
   transform: translateX(-50%);
 }
-.pl-banner-social-icon a {
+.pl-banner-social-icon :is(a, .social-account-trigger) {
   font-size: 16px;
   color: var(--clr-bg-gray-9);
   margin-right: 15px;
@@ -2282,7 +2282,7 @@ i[class^=flaticon-]:before, i[class*=" flaticon-"]:before {
   animation: upNdown 8s linear infinite;
 }
 
-.pl-banner-social-icon a {
+.pl-banner-social-icon :is(a, .social-account-trigger) {
   display: inline-block;
   color: #737373;
   -webkit-transition: 0.5s ease;
@@ -2298,7 +2298,7 @@ i[class^=flaticon-]:before, i[class*=" flaticon-"]:before {
   background-image: linear-gradient(to right, #fff, #fff 50%, #737373 50%);
 }
 
-.pl-banner-social-icon a:hover {
+.pl-banner-social-icon :is(a, .social-account-trigger):hover {
   background-position: 0;
   -webkit-transition: all 0.8s cubic-bezier(0, 0, 0.23, 1);
   -o-transition: all 0.8s cubic-bezier(0, 0, 0.23, 1);
@@ -2756,7 +2756,7 @@ i[class^=flaticon-]:before, i[class*=" flaticon-"]:before {
   font-size: 16px;
   display: inline-block;
 }
-.pl-about-section .pl-about-personal-social a {
+.pl-about-section .pl-about-personal-social :is(a, .social-account-trigger) {
   color: var(--clr-bg-gray-9);
   width: 35px;
   height: 35px;
@@ -2769,7 +2769,7 @@ i[class^=flaticon-]:before, i[class*=" flaticon-"]:before {
   background: transparent;
   transition: all 0.3s ease;
 }
-.pl-about-section .pl-about-personal-social a:hover {
+.pl-about-section .pl-about-personal-social :is(a, .social-account-trigger):hover {
   background-color: var(--clr-theme-primary);
   border-color: var(--clr-theme-primary);
   color: var(--clr-common-white);
@@ -6750,7 +6750,7 @@ nav.right_menu_togle {
   font-size: 15px;
 }
 
-.footer_social.offset_social a {
+.footer_social.offset_social :is(a, .social-account-trigger) {
   width: 50px;
   height: 50px;
   line-height: 50px;
@@ -6761,7 +6761,7 @@ nav.right_menu_togle {
   color: #fff;
 }
 
-.top_social.footer_social.offset_social a:hover {
+.top_social.footer_social.offset_social :is(a, .social-account-trigger):hover {
   background-color: #554d5b;
 }
 

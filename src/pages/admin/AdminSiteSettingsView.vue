@@ -20,6 +20,13 @@ const pickerPage = ref(1)
 const pendingFeaturedSlugs = ref<string[]>([])
 const featuredTitles = ref<Record<string, string>>({})
 const categoriesQuery = useQuery({ queryKey: ['admin', 'categories'], queryFn: getAdminCategories })
+const featuredTitleIndexQuery = useQuery({
+  queryKey: ['admin', 'featured-title-index'],
+  queryFn: async () => {
+    const page = await getAdminPosts({ page: 1, size: 100 })
+    return Object.fromEntries(page.items.map((post) => [post.slug, post.title]))
+  },
+})
 const postsQuery = useQuery({
   queryKey: computed(() => ['admin', 'featured-post-picker', pickerPage.value, pickerStatus.value, pickerCategory.value, pickerSearch.value]),
   queryFn: () => getAdminPosts({ page: pickerPage.value, size: 20, status: pickerStatus.value === 'all' ? undefined : pickerStatus.value, categoryId: pickerCategory.value, q: pickerSearch.value.trim() || undefined }),
@@ -36,10 +43,21 @@ function assignSettings(settings: SiteConfig): void {
   form.socialLinks = socialFormLinks(settings.socialLinks)
 }
 watch(() => settingsQuery.data.value, (settings) => { if (settings) assignSettings(settings) }, { immediate: true })
+watch(() => featuredTitleIndexQuery.data.value, (titles) => { if (titles) featuredTitles.value = titles }, { immediate: true })
+function isSocialLinkValid(link: NonNullable<SiteConfig['socialLinks']>[number]): boolean {
+  if (!link.enabled) return true
+  if (link.platform === 'qq') return /^\d{5,12}$/.test(link.url.trim())
+  if (link.platform === 'wechat') return Boolean(link.url.trim())
+  return Boolean(socialUrl(link.url))
+}
+
 const saveMutation = useMutation({
   mutationFn: () => {
-    const invalid = form.socialLinks?.find((link) => link.enabled && !socialUrl(link.url))
-    if (invalid) throw new Error(`请填写${invalid.label || invalid.platform}的有效链接，或关闭该平台。`)
+    const invalid = form.socialLinks?.find((link) => !isSocialLinkValid(link))
+    if (invalid) {
+      const requirement = invalid.platform === 'qq' ? '5 至 12 位 QQ 号码' : invalid.platform === 'wechat' ? '微信号' : '有效链接'
+      throw new Error(`请填写${invalid.label || invalid.platform}的${requirement}，或关闭该平台。`)
+    }
     return updateAdminSiteSettings(JSON.parse(JSON.stringify(form)))
   },
   onSuccess: async (settings) => { assignSettings(settings); queryClient.setQueryData(['admin', 'site-settings'], settings); feedback.error = false; feedback.message = '站点设置已保存。'; notifyAdmin(feedback.message); await queryClient.invalidateQueries({ queryKey: ['public', 'site'] }) },
@@ -123,7 +141,7 @@ function confirmFeaturedSelection(): void {
       </section>
       <section class="admin-panel settings-panel"><header class="settings-list-heading"><div><p class="eyebrow">SOCIAL LINKS</p><h2>社交链接</h2></div><button class="admin-secondary-button" type="button" @click="addSocialLink">添加链接</button></header>
         <p class="muted-copy">这里设置首页及关于页的 QQ、微信、哔哩哔哩、X、GitHub 和 Facebook 图标跳转地址。填写完整链接并启用后生效；微信可填写公众号或二维码图片链接。</p>
-        <article v-for="(link, index) in form.socialLinks || []" :key="`social-${index}`" class="settings-item-row"><label>平台<select v-model="link.platform"><option value="qq">QQ</option><option value="wechat">微信</option><option value="bilibili">哔哩哔哩</option><option value="x">X</option><option value="github">GitHub</option><option value="facebook">Facebook</option><option value="email">邮箱</option><option value="other">其他</option></select></label><label>显示名称<input v-model="link.label" maxlength="80" /></label><label>链接地址<input v-model="link.url" maxlength="500" /></label><label>排序<input v-model.number="link.sortOrder" type="number" /></label><label class="settings-enabled"><input v-model="link.enabled" type="checkbox" />启用</label><button class="link-button" type="button" @click="removeConfiguredLink('social', index)">移除</button></article>
+        <article v-for="(link, index) in form.socialLinks || []" :key="`social-${index}`" class="settings-item-row"><label>平台<select v-model="link.platform"><option value="qq">QQ</option><option value="wechat">微信</option><option value="bilibili">哔哩哔哩</option><option value="x">X</option><option value="github">GitHub</option><option value="facebook">Facebook</option><option value="email">邮箱</option><option value="other">其他</option></select></label><label>显示名称<input v-model="link.label" maxlength="80" /></label><label>{{ link.platform === 'qq' ? 'QQ号码' : link.platform === 'wechat' ? '微信号' : '链接地址' }}<input v-model="link.url" maxlength="500" :inputmode="link.platform === 'qq' ? 'numeric' : undefined" :placeholder="link.platform === 'qq' ? '填写 5 至 12 位 QQ 号码' : link.platform === 'wechat' ? '填写微信号' : 'https://…'" /></label><label>排序<input v-model.number="link.sortOrder" type="number" /></label><label class="settings-enabled"><input v-model="link.enabled" type="checkbox" />启用</label><button class="link-button" type="button" @click="removeConfiguredLink('social', index)">移除</button></article>
       </section>
       <section class="admin-panel settings-panel"><header class="settings-list-heading"><div><p class="eyebrow">FOOTER LINKS</p><h2>页脚链接</h2></div><button class="admin-secondary-button" type="button" @click="addFooterLink">添加链接</button></header>
         <p v-if="!form.footerLinks?.length" class="muted-copy">暂无自定义页脚链接。</p>
@@ -164,7 +182,7 @@ function confirmFeaturedSelection(): void {
 .featured-picker-filters { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 12px; margin: 12px 0; }.featured-picker-filters label { display: grid; gap: 6px; color: #ddd; font-size: 13px; }
 .featured-picker-filters :is(input,select) { width: 100%; min-width: 0; padding: 9px; border: 1px solid #555; background: #08090b; color: #fff; }
 .featured-picker-results { overflow: auto; min-height: 180px; border-top: 1px solid #444; border-bottom: 1px solid #444; }.featured-picker-row { display: flex; align-items: center; gap: 14px; padding: 10px 6px; border-bottom: 1px solid #303138; cursor: pointer; }.featured-picker-row.is-unavailable { opacity: .55; cursor: default; }.featured-picker-row input { flex: none; }
-.picker-post-cover { display: grid; flex: none; width: 88px; aspect-ratio: 16/10; place-items: center; overflow: hidden; background: #24252a; color: #999; font-size: 12px; }.picker-post-cover img { width: 100%; height: 100%; object-fit: cover; }.picker-post-info { display: grid; gap: 4px; min-width: 0; }.picker-post-info small { color: #aaa; overflow-wrap: anywhere; }.picker-selected-mark { margin-left: auto; color: #b4a6ff; }
+.picker-post-cover { display: grid; flex: none; width: 88px; aspect-ratio: 16/10; place-items: center; overflow: hidden; background: #24252a; color: #999; font-size: 12px; }.picker-post-cover img { width: 100%; height: 100%; object-fit: cover; }.picker-post-info { display: grid; gap: 4px; min-width: 0; }.picker-post-info strong { color: #f4f4f4; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }.picker-post-info small { color: #aaa; overflow-wrap: anywhere; }.picker-selected-mark { margin-left: auto; color: #b4a6ff; }
 .picker-state { padding: 30px; color: #ccc; text-align: center; }.featured-picker-dialog > footer { margin-top: 14px; color: #bbb; font-size: 13px; }
 @media(max-width:700px) { .featured-picker-dialog { padding: 14px; }.featured-picker-filters { grid-template-columns: 1fr 1fr; }.featured-picker-row { gap: 8px; }.picker-post-cover { width: 64px; }.featured-picker-dialog > footer { align-items: flex-start; flex-direction: column; } }
 </style>
