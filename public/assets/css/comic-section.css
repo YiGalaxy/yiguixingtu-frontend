@@ -320,6 +320,7 @@
   align-items: center;
   gap: 14px;
 }
+.comic-gallery-controls button[hidden] { display: none; }
 
 .comic-gallery-controls button {
   display: grid;

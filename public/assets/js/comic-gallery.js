@@ -40,9 +40,11 @@
 
     const anglePerSlot = Math.PI / 3;
     const transitionDuration = 1050;
+    const autoplayInterval = 10000;
     let rotation = 0;
     let rotationTransition = null;
     let animationFrame = 0;
+    let autoplayTimer = 0;
     let width = 0;
     let height = 0;
     let dpr = 1;
@@ -107,7 +109,8 @@
       animationFrame = 0;
       if (!canvas.isConnected || !width || !height) return;
       const now = performance.now();
-      rotation = rotationAt(now);
+      rotation = playlist.length === 1 ? 0 : rotationAt(now);
+      if (playlist.length === 1) rotationTransition = null;
       if (rotationTransition && now - rotationTransition.startedAt >= transitionDuration) {
         rotation = rotationTransition.to;
         rotationTransition = null;
@@ -195,6 +198,15 @@
       requestRender();
     }
 
+    function scheduleAutoplay() {
+      window.clearTimeout(autoplayTimer);
+      if (playlist.length < 2 || lightbox?.open) return;
+      autoplayTimer = window.setTimeout(() => {
+        turn(-1);
+        scheduleAutoplay();
+      }, autoplayInterval);
+    }
+
     function onKeydown(event) {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
@@ -209,6 +221,7 @@
     function openLightbox(index) {
       const slide = playlist[index];
       if (!slide || !lightbox || !lightboxImage || lightbox.open) return;
+      window.clearTimeout(autoplayTimer);
       lightboxImage.src = slide.src;
       lightboxImage.alt = slide.title;
       if (lightboxTitle) lightboxTitle.textContent = slide.title;
@@ -250,10 +263,13 @@
     function onLightboxClosed() {
       lightboxImage?.removeAttribute('src');
       canvas.focus({ preventScroll: true });
+      scheduleAutoplay();
     }
 
-    const onPrevious = () => turn(1);
-    const onNext = () => turn(-1);
+    const onPrevious = () => { turn(1); scheduleAutoplay(); };
+    const onNext = () => { turn(-1); scheduleAutoplay(); };
+    if (previousButton) previousButton.hidden = playlist.length < 2;
+    if (nextButton) nextButton.hidden = playlist.length < 2;
     previousButton?.addEventListener('click', onPrevious);
     nextButton?.addEventListener('click', onNext);
     canvas.addEventListener('keydown', onKeydown);
@@ -264,9 +280,11 @@
     lightbox?.addEventListener('close', onLightboxClosed);
     window.addEventListener('resize', resize);
     resize();
+    scheduleAutoplay();
 
     const cleanup = () => {
       cancelAnimationFrame(animationFrame);
+      window.clearTimeout(autoplayTimer);
       window.removeEventListener('resize', resize);
       previousButton?.removeEventListener('click', onPrevious);
       nextButton?.removeEventListener('click', onNext);
