@@ -252,7 +252,6 @@
   width: 100%;
   height: 650px;
   overflow: hidden;
-  touch-action: pan-y;
 }
 
 .comic-gallery-wall canvas {
@@ -284,7 +283,8 @@
 .comic-gallery-lightbox::backdrop { background: rgb(0 0 0 / 84%); backdrop-filter: blur(5px); }
 .comic-gallery-lightbox figure { display: grid; width: 100%; height: 100%; margin: 0; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 12px; }
 .comic-gallery-lightbox img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
-.comic-gallery-lightbox figcaption { max-width: 100%; color: #eee; font: 600 15px/1.5 "Noto Serif SC", "Songti SC", serif; text-align: center; }
+.comic-gallery-lightbox figcaption { max-width: min(100%, 720px); max-height: 28vh; overflow: auto; overflow-wrap: anywhere; color: #eee; font: 600 15px/1.5 "Noto Serif SC", "Songti SC", serif; text-align: center; }
+.comic-gallery-lightbox figcaption p { margin: 4px 0 0; color: #ccc; font-size: 14px; font-weight: 400; line-height: 1.6; white-space: pre-wrap; }
 .comic-gallery-lightbox-close { position: absolute; top: 10px; right: 12px; display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid #999; background: #111; color: #fff; font-size: 25px; line-height: 1; }
 .comic-gallery-lightbox-close:hover, .comic-gallery-lightbox-close:focus-visible { background: #fff; color: #111; outline: 2px solid #fff; outline-offset: 2px; }
 

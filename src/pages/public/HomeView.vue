@@ -156,15 +156,15 @@
             <section class="pl-portfolio-area comic-gallery-area" aria-label="旋转影像集">
                 <div class="container">
                     <div class="comic-gallery-wall" id="comic-gallery">
-                        <canvas id="comic-gallery-canvas" role="button" aria-label="旋转影像墙，点击当前图片放大，使用方向键或下方按钮切换" tabindex="0"></canvas>
+                        <canvas id="comic-gallery-canvas" role="button" aria-label="旋转影像墙，点击当前图片放大，使用下方按钮切换" tabindex="0"></canvas>
                         <div class="comic-gallery-caption" data-gallery-caption hidden aria-live="polite">
                             <span data-gallery-caption-index></span>
                             <strong data-gallery-caption-title></strong>
                             <p data-gallery-caption-description></p>
                         </div>
                         <div class="comic-gallery-controls" aria-label="图片墙控制">
-                            <button type="button" data-gallery-previous aria-label="向左旋转图片墙"><i class="fal fa-angle-left" aria-hidden="true"></i></button>
-                            <button type="button" data-gallery-next aria-label="向右旋转图片墙"><i class="fal fa-angle-right" aria-hidden="true"></i></button>
+                            <button type="button" data-gallery-previous aria-label="上一张照片"><i class="fal fa-angle-left" aria-hidden="true"></i></button>
+                            <button type="button" data-gallery-next aria-label="下一张照片"><i class="fal fa-angle-right" aria-hidden="true"></i></button>
                         </div>
                     </div>
                 </div>
@@ -173,7 +173,13 @@
 
             <dialog class="comic-gallery-lightbox" data-gallery-lightbox aria-label="图片预览">
                 <button class="comic-gallery-lightbox-close" type="button" data-gallery-lightbox-close aria-label="关闭图片预览">×</button>
-                <figure><img data-gallery-lightbox-image alt=""><figcaption data-gallery-lightbox-title></figcaption></figure>
+                <figure>
+                    <img data-gallery-lightbox-image alt="">
+                    <figcaption>
+                        <strong data-gallery-lightbox-title></strong>
+                        <p data-gallery-lightbox-description hidden></p>
+                    </figcaption>
+                </figure>
             </dialog>
 
             <!-- testimonial area start -->

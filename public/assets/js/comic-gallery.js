@@ -26,6 +26,7 @@
     const lightbox = document.querySelector('[data-gallery-lightbox]');
     const lightboxImage = lightbox?.querySelector('[data-gallery-lightbox-image]');
     const lightboxTitle = lightbox?.querySelector('[data-gallery-lightbox-title]');
+    const lightboxDescription = lightbox?.querySelector('[data-gallery-lightbox-description]');
     const lightboxClose = lightbox?.querySelector('[data-gallery-lightbox-close]');
     const playlist = [...slides];
     const images = playlist.map((slide) => {
@@ -37,20 +38,18 @@
       return image;
     });
 
-    const anglePerSlide = Math.PI * 2 / slides.length;
+    const anglePerSlot = Math.PI / 3;
     const transitionDuration = 1050;
     let rotation = 0;
     let rotationTransition = null;
     let animationFrame = 0;
-    let autoplayTimer = 0;
     let width = 0;
     let height = 0;
     let dpr = 1;
-    let pointerStart = null;
+    let pressPosition = null;
     let captionedIndex = -1;
     let activeIndex = 0;
     let hitTargets = [];
-    let suppressClick = false;
 
     function rotationAt(time) {
       if (!rotationTransition) return rotation;
@@ -79,7 +78,7 @@
       if (captionIndex) captionIndex.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(playlist.length).padStart(2, '0')}`;
       if (captionTitle) captionTitle.textContent = slide.title;
       if (captionDescription) captionDescription.textContent = slide.description;
-      canvas.setAttribute('aria-label', `当前图片：${slide.title}。点击放大，使用左右方向键切换`);
+      canvas.setAttribute('aria-label', `当前图片：${slide.title}。点击放大，使用下方按钮切换`);
       caption.hidden = false;
       captionedIndex = activeIndex;
     }
@@ -121,34 +120,35 @@
       const radius = Math.min(width * 0.36, 470);
       const cardWidth = Math.min(width * 0.40, 440);
       const cardHeight = Math.min(height * 0.72, 470);
-      const faces = playlist.map((slide, index) => {
-        const angle = (index * anglePerSlide) + rotation;
-        const depth = Math.cos(angle);
-        return { slide, image: images[index], index, angle, depth };
-      }).sort((a, b) => a.depth - b.depth);
+      const activeSlot = Math.round(-rotation);
+      const indexAt = (slot) => ((slot % playlist.length) + playlist.length) % playlist.length;
+      activeIndex = indexAt(activeSlot);
+      const neighbors = playlist.length > 1 ? [-2, -1, 0, 1, 2] : [0];
+      const faces = neighbors.map((neighbor) => {
+        const slot = activeSlot + neighbor;
+        const offset = slot + rotation;
+        const angle = offset * anglePerSlot;
+        return { index: indexAt(slot), angle, distance: Math.abs(offset) };
+      }).filter(({ distance }) => distance < 1.5).sort((a, b) => b.distance - a.distance);
 
-      activeIndex = 0;
-      let greatestDepth = -Infinity;
       hitTargets = [];
-      faces.forEach(({ slide, image, index, angle, depth }) => {
-        if (depth > greatestDepth) {
-          greatestDepth = depth;
-          activeIndex = index;
-        }
+      faces.forEach(({ index, angle, distance }) => {
+        const image = images[index];
         if (!image.complete || !image.naturalWidth) return;
 
-        const perspective = depth > 0.9 ? 1.08 : 0.46 + ((depth + 1) / 2) * 0.48;
+        const depth = Math.cos(angle);
+        const perspective = 0.48 + depth * 0.60;
         const cardW = cardWidth * perspective;
         const cardH = cardHeight * perspective;
         const x = centerX + Math.sin(angle) * radius * 0.9 - cardW / 2;
         const y = centerY - cardH / 2 + (1 - perspective) * 34;
-        const depthFade = Math.max(0, Math.min(1, (depth + 0.62) / 0.88));
+        const depthFade = Math.min(1, (1.5 - distance) * 2);
         const smoothDepthFade = depthFade * depthFade * (3 - 2 * depthFade);
         const edgeDistance = Math.min(x + cardW, width - x);
         const edgeProgress = Math.max(0, Math.min(1, edgeDistance / Math.max(cardW * 0.42, 1)));
         const smoothEdgeFade = edgeProgress * edgeProgress * (3 - 2 * edgeProgress);
-        const sideOpacity = depth > 0.9 ? 1 : 0.76;
-        const alpha = Math.min(1, 0.38 + (depth + 1) * 0.42) * smoothDepthFade * smoothEdgeFade * sideOpacity;
+        const sideOpacity = 1 - Math.min(1, distance) * 0.26;
+        const alpha = smoothDepthFade * smoothEdgeFade * sideOpacity;
         if (alpha <= 0.005) return;
 
         context.save();
@@ -167,7 +167,7 @@
         context.beginPath();
         context.rect(x, y, cardW, cardH);
         context.clip();
-        context.filter = depth > 0.9 ? 'none' : `blur(${Math.min(2.4, (1 - depth) * 1.8).toFixed(2)}px)`;
+        context.filter = `blur(${((1 - depth) * 3).toFixed(2)}px)`;
         drawCover(image, x, y, cardW, cardH);
         context.filter = 'none';
         context.restore();
@@ -186,65 +186,48 @@
     }
 
     function turn(direction) {
+      if (playlist.length < 2) return;
       const now = performance.now();
       const from = rotationAt(now);
       rotation = from;
-      rotationTransition = { from, to: from + direction * anglePerSlide, startedAt: now };
+      const target = rotationTransition?.to ?? rotation;
+      rotationTransition = { from, to: target + direction, startedAt: now };
       requestRender();
     }
 
-    function scheduleAutoplay() {
-      window.clearTimeout(autoplayTimer);
-      autoplayTimer = window.setTimeout(() => {
-        if (!document.hidden) turn(-1);
-        scheduleAutoplay();
-      }, 5200);
-    }
-
     function onKeydown(event) {
-      if (event.key === 'ArrowLeft') {
-        event.preventDefault();
-        turn(-1);
-        scheduleAutoplay();
-      } else if (event.key === 'ArrowRight') {
-        event.preventDefault();
-        turn(1);
-        scheduleAutoplay();
-      } else if (event.key === 'Enter' || event.key === ' ') {
+      if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
         openLightbox(activeIndex);
       }
     }
 
     function onPointerDown(event) {
-      pointerStart = { x: event.clientX, id: event.pointerId };
-      canvas.setPointerCapture(event.pointerId);
-    }
-
-    function onPointerUp(event) {
-      if (!pointerStart || pointerStart.id !== event.pointerId) return;
-      const delta = event.clientX - pointerStart.x;
-      if (Math.abs(delta) > 24) {
-        suppressClick = true;
-        window.setTimeout(() => { suppressClick = false; }, 250);
-        turn(delta > 0 ? -1 : 1);
-        scheduleAutoplay();
-      }
-      pointerStart = null;
+      pressPosition = { x: event.clientX, y: event.clientY };
     }
 
     function openLightbox(index) {
       const slide = playlist[index];
       if (!slide || !lightbox || !lightboxImage || lightbox.open) return;
-      window.clearTimeout(autoplayTimer);
       lightboxImage.src = slide.src;
       lightboxImage.alt = slide.title;
       if (lightboxTitle) lightboxTitle.textContent = slide.title;
+      if (lightboxDescription) {
+        const description = slide.description?.trim() || '';
+        lightboxDescription.textContent = description;
+        lightboxDescription.hidden = !description;
+      }
       lightbox.showModal();
     }
 
     function onCanvasClick(event) {
-      if (suppressClick || !canvas.isConnected) return;
+      const start = pressPosition;
+      pressPosition = null;
+      if (event.detail === 0) {
+        openLightbox(activeIndex);
+        return;
+      }
+      if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8) return;
       const bounds = canvas.getBoundingClientRect();
       const scaleX = width / bounds.width;
       const scaleY = height / bounds.height;
@@ -266,34 +249,29 @@
 
     function onLightboxClosed() {
       lightboxImage?.removeAttribute('src');
-      scheduleAutoplay();
       canvas.focus({ preventScroll: true });
     }
 
-    const onPrevious = () => { turn(-1); scheduleAutoplay(); };
-    const onNext = () => { turn(1); scheduleAutoplay(); };
+    const onPrevious = () => turn(1);
+    const onNext = () => turn(-1);
     previousButton?.addEventListener('click', onPrevious);
     nextButton?.addEventListener('click', onNext);
     canvas.addEventListener('keydown', onKeydown);
     canvas.addEventListener('pointerdown', onPointerDown);
-    canvas.addEventListener('pointerup', onPointerUp);
     canvas.addEventListener('click', onCanvasClick);
     lightboxClose?.addEventListener('click', onLightboxCloseClick);
     lightbox?.addEventListener('click', onLightboxClick);
     lightbox?.addEventListener('close', onLightboxClosed);
     window.addEventListener('resize', resize);
     resize();
-    scheduleAutoplay();
 
     const cleanup = () => {
       cancelAnimationFrame(animationFrame);
-      window.clearTimeout(autoplayTimer);
       window.removeEventListener('resize', resize);
       previousButton?.removeEventListener('click', onPrevious);
       nextButton?.removeEventListener('click', onNext);
       canvas.removeEventListener('keydown', onKeydown);
       canvas.removeEventListener('pointerdown', onPointerDown);
-      canvas.removeEventListener('pointerup', onPointerUp);
       canvas.removeEventListener('click', onCanvasClick);
       lightboxClose?.removeEventListener('click', onLightboxCloseClick);
       lightbox?.removeEventListener('click', onLightboxClick);
