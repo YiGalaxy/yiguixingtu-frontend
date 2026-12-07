@@ -39,12 +39,12 @@ async function confirmDelete(id: number): Promise<void> {
 
 <template>
   <AdminLayout>
-    <section class="admin-page-heading"><div><p class="eyebrow">MEDIA LIBRARY</p><h1>媒体库</h1><p>管理站点文章和首页使用的图片素材。</p></div><label class="admin-primary-button media-upload-button">{{ uploadMutation.isPending.value ? '正在上传…' : '上传图片' }}<input type="file" accept="image/jpeg,image/png,image/webp" :disabled="uploadMutation.isPending.value" @change="onFileChange" /></label></section>
+    <section class="admin-page-heading"><div><p class="eyebrow">MEDIA LIBRARY</p><h1>媒体库</h1><p>管理站点文章和首页使用的图片素材。</p></div><label class="admin-primary-button media-upload-button">{{ uploadMutation.isPending.value ? '正在上传…' : '上传图片' }}<input type="file" accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp" :disabled="uploadMutation.isPending.value" @change="onFileChange" /></label></section>
     <section class="admin-panel media-panel">
       <form class="message-filters" @submit.prevent="applySearch"><label class="media-search">搜索文件名<input v-model="searchInput" type="search" placeholder="输入文件名或描述" /></label><button class="admin-secondary-button" type="submit">搜索</button></form>
       <p v-if="mediaQuery.isPending.value" class="admin-state" role="status">正在读取媒体库……</p>
       <div v-else-if="mediaQuery.isError.value" class="admin-state admin-error" role="alert"><p>媒体库暂时无法读取。</p><button class="admin-secondary-button" type="button" @click="mediaQuery.refetch()">重试</button></div>
-      <p v-else-if="!result?.items.length" class="admin-state">没有找到图片。上传 JPG、PNG 或 WebP 文件开始使用。</p>
+      <p v-else-if="!result?.items.length" class="admin-state">没有找到图片。支持 JPG、JPEG、PNG、GIF 和 WebP。</p>
       <div v-else class="media-grid">
         <article v-for="asset in result.items" :key="asset.id" class="media-card">
           <a class="media-image" :href="asset.url" target="_blank" rel="noopener noreferrer"><img :src="asset.url" :alt="asset.alt || asset.fileName" loading="lazy" /></a>
