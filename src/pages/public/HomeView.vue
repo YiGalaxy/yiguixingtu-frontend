@@ -156,7 +156,7 @@
             <section class="pl-portfolio-area comic-gallery-area" aria-label="旋转影像集">
                 <div class="container">
                     <div class="comic-gallery-wall" id="comic-gallery">
-                        <canvas id="comic-gallery-canvas" role="img" aria-label="六张彩色照片组成的旋转影像墙，使用方向键或下方按钮旋转" tabindex="0"></canvas>
+                        <canvas id="comic-gallery-canvas" role="button" aria-label="旋转影像墙，点击当前图片放大，使用方向键或下方按钮切换" tabindex="0"></canvas>
                         <div class="comic-gallery-caption" data-gallery-caption hidden aria-live="polite">
                             <span data-gallery-caption-index></span>
                             <strong data-gallery-caption-title></strong>
@@ -170,6 +170,11 @@
                 </div>
             </section>
             <!-- portfolio area end -->
+
+            <dialog class="comic-gallery-lightbox" data-gallery-lightbox aria-label="图片预览">
+                <button class="comic-gallery-lightbox-close" type="button" data-gallery-lightbox-close aria-label="关闭图片预览">×</button>
+                <figure><img data-gallery-lightbox-image alt=""><figcaption data-gallery-lightbox-title></figcaption></figure>
+            </dialog>
 
             <!-- testimonial area start -->
             <section class="pl-testimonial-area guestbook-comments" hidden>

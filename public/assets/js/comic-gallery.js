@@ -23,6 +23,10 @@
     const captionIndex = wall.querySelector('[data-gallery-caption-index]');
     const captionTitle = wall.querySelector('[data-gallery-caption-title]');
     const captionDescription = wall.querySelector('[data-gallery-caption-description]');
+    const lightbox = document.querySelector('[data-gallery-lightbox]');
+    const lightboxImage = lightbox?.querySelector('[data-gallery-lightbox-image]');
+    const lightboxTitle = lightbox?.querySelector('[data-gallery-lightbox-title]');
+    const lightboxClose = lightbox?.querySelector('[data-gallery-lightbox-close]');
     const playlist = [...slides];
     const images = playlist.map((slide) => {
       const image = new Image();
@@ -44,6 +48,9 @@
     let dpr = 1;
     let pointerStart = null;
     let captionedIndex = -1;
+    let activeIndex = 0;
+    let hitTargets = [];
+    let suppressClick = false;
 
     function rotationAt(time) {
       if (!rotationTransition) return rotation;
@@ -72,6 +79,7 @@
       if (captionIndex) captionIndex.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(playlist.length).padStart(2, '0')}`;
       if (captionTitle) captionTitle.textContent = slide.title;
       if (captionDescription) captionDescription.textContent = slide.description;
+      canvas.setAttribute('aria-label', `当前图片：${slide.title}。点击放大，使用左右方向键切换`);
       caption.hidden = false;
       captionedIndex = activeIndex;
     }
@@ -110,17 +118,18 @@
 
       const centerX = width / 2;
       const centerY = height * 0.47;
-      const radius = Math.min(width * 0.43, 490);
-      const cardWidth = Math.min(width * 0.32, 370);
-      const cardHeight = Math.min(height * 0.68, 440);
+      const radius = Math.min(width * 0.36, 470);
+      const cardWidth = Math.min(width * 0.40, 440);
+      const cardHeight = Math.min(height * 0.72, 470);
       const faces = playlist.map((slide, index) => {
         const angle = (index * anglePerSlide) + rotation;
         const depth = Math.cos(angle);
         return { slide, image: images[index], index, angle, depth };
       }).sort((a, b) => a.depth - b.depth);
 
-      let activeIndex = 0;
+      activeIndex = 0;
       let greatestDepth = -Infinity;
+      hitTargets = [];
       faces.forEach(({ slide, image, index, angle, depth }) => {
         if (depth > greatestDepth) {
           greatestDepth = depth;
@@ -128,7 +137,7 @@
         }
         if (!image.complete || !image.naturalWidth) return;
 
-        const perspective = 0.48 + ((depth + 1) / 2) * 0.52;
+        const perspective = depth > 0.9 ? 1.08 : 0.46 + ((depth + 1) / 2) * 0.48;
         const cardW = cardWidth * perspective;
         const cardH = cardHeight * perspective;
         const x = centerX + Math.sin(angle) * radius * 0.9 - cardW / 2;
@@ -138,7 +147,8 @@
         const edgeDistance = Math.min(x + cardW, width - x);
         const edgeProgress = Math.max(0, Math.min(1, edgeDistance / Math.max(cardW * 0.42, 1)));
         const smoothEdgeFade = edgeProgress * edgeProgress * (3 - 2 * edgeProgress);
-        const alpha = Math.min(1, 0.38 + (depth + 1) * 0.42) * smoothDepthFade * smoothEdgeFade;
+        const sideOpacity = depth > 0.9 ? 1 : 0.76;
+        const alpha = Math.min(1, 0.38 + (depth + 1) * 0.42) * smoothDepthFade * smoothEdgeFade * sideOpacity;
         if (alpha <= 0.005) return;
 
         context.save();
@@ -157,12 +167,15 @@
         context.beginPath();
         context.rect(x, y, cardW, cardH);
         context.clip();
+        context.filter = depth > 0.9 ? 'none' : `blur(${Math.min(2.4, (1 - depth) * 1.8).toFixed(2)}px)`;
         drawCover(image, x, y, cardW, cardH);
+        context.filter = 'none';
         context.restore();
         context.strokeStyle = 'rgba(255,255,255,0.8)';
         context.lineWidth = 1;
         context.strokeRect(x - 4, y - 4, cardW + 8, cardH + 8);
         context.restore();
+        hitTargets.push({ x, y, width: cardW, height: cardH, index });
       });
       updateCaption(activeIndex);
       if (rotationTransition) requestRender();
@@ -197,6 +210,9 @@
         event.preventDefault();
         turn(1);
         scheduleAutoplay();
+      } else if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openLightbox(activeIndex);
       }
     }
 
@@ -209,10 +225,49 @@
       if (!pointerStart || pointerStart.id !== event.pointerId) return;
       const delta = event.clientX - pointerStart.x;
       if (Math.abs(delta) > 24) {
+        suppressClick = true;
+        window.setTimeout(() => { suppressClick = false; }, 250);
         turn(delta > 0 ? -1 : 1);
         scheduleAutoplay();
       }
       pointerStart = null;
+    }
+
+    function openLightbox(index) {
+      const slide = playlist[index];
+      if (!slide || !lightbox || !lightboxImage || lightbox.open) return;
+      window.clearTimeout(autoplayTimer);
+      lightboxImage.src = slide.src;
+      lightboxImage.alt = slide.title;
+      if (lightboxTitle) lightboxTitle.textContent = slide.title;
+      lightbox.showModal();
+    }
+
+    function onCanvasClick(event) {
+      if (suppressClick || !canvas.isConnected) return;
+      const bounds = canvas.getBoundingClientRect();
+      const scaleX = width / bounds.width;
+      const scaleY = height / bounds.height;
+      const x = (event.clientX - bounds.left) * scaleX;
+      const y = (event.clientY - bounds.top) * scaleY;
+      const target = [...hitTargets].reverse().find((item) =>
+        x >= item.x && x <= item.x + item.width && y >= item.y && y <= item.y + item.height);
+      if (target) openLightbox(target.index);
+    }
+
+    function onLightboxCloseClick(event) {
+      event.stopPropagation();
+      lightbox?.close();
+    }
+
+    function onLightboxClick(event) {
+      if (event.target === lightbox) lightbox?.close();
+    }
+
+    function onLightboxClosed() {
+      lightboxImage?.removeAttribute('src');
+      scheduleAutoplay();
+      canvas.focus({ preventScroll: true });
     }
 
     const onPrevious = () => { turn(-1); scheduleAutoplay(); };
@@ -222,6 +277,10 @@
     canvas.addEventListener('keydown', onKeydown);
     canvas.addEventListener('pointerdown', onPointerDown);
     canvas.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('click', onCanvasClick);
+    lightboxClose?.addEventListener('click', onLightboxCloseClick);
+    lightbox?.addEventListener('click', onLightboxClick);
+    lightbox?.addEventListener('close', onLightboxClosed);
     window.addEventListener('resize', resize);
     resize();
     scheduleAutoplay();
@@ -235,6 +294,10 @@
       canvas.removeEventListener('keydown', onKeydown);
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointerup', onPointerUp);
+      canvas.removeEventListener('click', onCanvasClick);
+      lightboxClose?.removeEventListener('click', onLightboxCloseClick);
+      lightbox?.removeEventListener('click', onLightboxClick);
+      lightbox?.removeEventListener('close', onLightboxClosed);
       images.forEach((image) => { image.onload = null; image.onerror = null; });
 
     };
