@@ -163,8 +163,8 @@
                             <p data-gallery-caption-description></p>
                         </div>
                         <div class="comic-gallery-controls" aria-label="图片墙控制">
-                            <button type="button" data-gallery-previous aria-label="上一张照片"><i class="fal fa-angle-left" aria-hidden="true"></i></button>
-                            <button type="button" data-gallery-next aria-label="下一张照片"><i class="fal fa-angle-right" aria-hidden="true"></i></button>
+                            <button type="button" data-gallery-previous aria-label="上一张照片" title="上一张"><i class="fal fa-angle-left" aria-hidden="true"></i></button>
+                            <button type="button" data-gallery-next aria-label="下一张照片" title="下一张"><i class="fal fa-angle-right" aria-hidden="true"></i></button>
                         </div>
                     </div>
                 </div>
